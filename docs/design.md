@@ -215,6 +215,8 @@ Your day beyond the residents is running Heedwell: who lives where, who works at
 
 ### Roles
 
+#### Option A: 12 trades, with main roles and support posts
+
 Heedwell has 12 trades, and each has a **main role** and a **support post**. Every main role has one woman and one man as its default, so a women-only or men-only game of 12 fills every main role. Every resident also has a support post in a different trade: if they arrive after their main role is taken, they take that post instead. In a mixed game of 24, the 12 main roles and 12 support posts hold everyone.
 
 The defaults are offered at the interview and usually taken, but you decide: you can place anyone anywhere, then or later, and moving someone is a conversation. A resident in their main role is most Satisfied, slightly less in their support post, and less again anywhere else. Placing someone against their grain can keep them from temptation (Gretel kept away from the larder).
@@ -239,6 +241,37 @@ The pairings are chosen so a flaw meets its temptation: Marigold at the forge is
 **While the village grows**, an empty main role has a cost you feel: no baker means bread from the carrier at a cost to the ledger, no Watchman means you ring the bell yourself, no water carrier means everyone hauls their own, and no shepherd means beasts in the gardens. An empty support post just means the trade earns less and its main holder tires faster.
 
 **When two arrive for one role** in a mixed game, whoever came first holds it. If two latecomers share a support post, you choose who takes it, and the other gets a role you pick.
+
+#### Option B: 24 separate roles, one per resident
+
+Each resident has one default role of their own, and 9 roles are core. In a single-gender game of 12, about half the roles stay empty unless residents take two.
+
+| Role | Place | Core | Default resident | What tends to go wrong |
+| --- | --- | --- | --- | --- |
+| Baker | Bakery | Yes | Gretel Brandt | Loaves squirrelled away, then denied |
+| Bakery counter and deliveries | Bakery |  | Simon Pye | Pies eaten on the round; orders muddled |
+| Innkeeper | Inn | Yes | Kitty Fisher | Guests’ lost property kept |
+| Serving at the inn | Inn |  | Cicely Vane | Guests’ finery borrowed; blame shifted |
+| Smith | Forge | Yes | Hans Kessler | Reckless at the hearth; ignores the danger to others |
+| Smith’s striker | Forge |  | Tom Piper | Iron and tools taken on a dare |
+| Miller | Mill | Yes | Colin Miller | The apprentice’s work passed off as his own |
+| Miller’s apprentice | Mill |  | Georgie Porter | Off from the mill to the green; trouble with the residents he courts |
+| Farmhand | Farm | Yes | Jack Spriggs | Farm stock sold to the carrier |
+| Farmhand | Farm |  | Hansel Brandt | Off wherever there’s food and comfort |
+| Shepherd | The flock and pinfold | Yes | Philippa (Peep) Beaumont | Strays; gates left open |
+| Cowherd and hayward | Meadow and pinfold | Yes | Davey Blue | Asleep under the haystack; the cows in the corn |
+| Watchman | Curfew bell and night round | Yes | William Winkle | Oversteps; pries; reports too much, or too little |
+| Water and well | Well and pond | Yes | Florian Wells | Leaves the hauling to whoever he can talk into it |
+| Washhouse | Washhouse by the stream |  | Eleanor Ashby | Takes on everyone’s washing, falls behind, and is out after curfew to catch up |
+| Poultry and geese | Behind the farm |  | Adela Gosling | Bullied into others’ work and says nothing |
+| Gardens and orchard | Green, cottages, orchard |  | Rapunzel Rampling | Climbing, wandering off, the gate left open |
+| Forager | The wood |  | Rose Ridley | In the wood after dusk; off the path |
+| Seamstress | Her cottage |  | Lucy Locket | Work mislaid and quarrelled over |
+| Chandler | Chandlery |  | Robin (Puck) Goodfellow | Candles pocketed; leaping the candlestick near the straw |
+| Carpenter and repairs | Workshop |  | Nico Lorenzini | Truant from jobs; lies about where he’s been. Does the village’s repairs |
+| Manor housekeeper | Your manor |  | Marigold Locke | Your things used without asking |
+| Manor bookkeeper | Your study |  | Belle Villeneuve | Reads what she shouldn’t; locks picked |
+| Manor cook | Your kitchen |  | Eira (Snow) Gwynne | Peddlers let in at the back door |
 
 Upkeep is deliberately lighter than Stardew Valley’s farming. It gives you reasons to walk the village and meet people, rather than competing with them for your time.
 
