@@ -174,7 +174,7 @@ test('every role in the table is filled by the end in each mix', () => {
     for (const k of Village.KEY) assert.ok(S.roles[k], `${mix}: ${k}`);
   }
 });
-test('a not yet is asked again a week later, and a newcomer is asked on arrival', () => {
+test('a not yet is asked again a week later', () => {
   const S = W.create({ seed: 4 }); W.arrive(S, 'simon');
   const simon = S.residents.simon; simon.rel.trust = 0.1;
   S.residents.gretel.asking = 'work';
@@ -187,7 +187,7 @@ test('a not yet is asked again a week later, and a newcomer is asked on arrival'
   // (the Watcher's authority, put to someone who arrives after it)
   const T = W.create({ seed: 4 }); T.ledger.coins = 1000; W.repair(T, 'cottage3'); W.arrive(T, 'william'); T.residents.william.authority.night = true;
   const R = W.arrive(T, 'rose');
-  assert.ok(R.charter.askedAt['william/night'] != null, 'asked, not signed for them');
+  assert.ok(Charter.delegateAllows(R.charter, 'william', 'night', 'lines'), 'the night clause: the Watcher’s authority holds for newcomers too');
 });
 test('earning authority: steadier than they came is enough, whatever they started at', () => {
   const S = W.create({ mix: 'men', seed: 6 }); W.arrive(S, 'tom');
@@ -195,4 +195,29 @@ test('earning authority: steadier than they came is enough, whatever they starte
   S.incidents = []; hans.stats.com = 2.6; hans.stats.res = 1;
   for (let d = 0; d < W.T.earnDays + 1; d++) { S.incidents = S.incidents.filter(x => x.who !== 'hans'); hans.stats.com = Math.max(hans.stats.com, 2.6); W.advance(S, Cal.DAY); }
   assert.equal(hans.asking, 'work', 'Hans (Composure 1 on arrival) asks once he holds 2.5');
+});
+test('the night clause: everyone answers to a Watcher with night authority, whatever their trust', () => {
+  const S = W.create({ seed: 4 }); W.arrive(S, 'william');
+  for (const R of W.here(S)) { R.rel.trust = 0; R.stats.res = 6; }
+  S.residents.william.asking = 'night';
+  const out = W.grant(S, 'william', 'night', true);
+  for (const id of ['goldie', 'gretel', 'hans']) { assert.equal(out.said[id], 'yes'); assert.ok(Charter.delegateAllows(S.residents[id].charter, 'william', 'night', 'warning')); }
+  assert.ok(S.residents.goldie.charter.night);
+});
+test('an employee says yes to their employer on less trust than to anyone else', () => {
+  const ch = Charter.create(require('../js/cast.js').get('simon')), rel = { trust: 0.25, resentment: 0.35 };
+  assert.equal(Charter.ask(ch, 'employer', rel), 'yes');
+  assert.equal(Charter.ask(ch, 'delegate', rel), 'not yet');
+  const S = W.create({ seed: 4 }); W.arrive(S, 'simon'); S.residents.simon.rel.trust = 0.25;
+  S.residents.gretel.asking = 'work';
+  assert.equal(W.grant(S, 'gretel', 'work', true).said.simon, 'yes');
+});
+test('curfew doesn’t bind you: out at night, you catch a curfew-breaker in the act and can deal with it there', () => {
+  const S = W.create({ seed: 4 });
+  S.t = Cal.DAY + 22 * 60 + 40; W.move(S, 'street');
+  const I = W.happen(S, S.residents.goldie, 'curfew', 'street');
+  assert.equal(I.how, 'act'); assert.ok(I.night);
+  const D = require('../js/discipline.js'), sev = D.severity({ severity: I.severity, deliberate: I.deliberate });
+  const out = W.judge(S, I.id, { consequence: D.choose(sev, ['warning', 'restitution', 'extraWork', 'lines', 'corner', 'curfew']), inSitu: true });
+  assert.equal(out.verdict, 'fair');
 });

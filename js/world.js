@@ -388,8 +388,10 @@ function talk(S, id, answer) {
 const over = (S, W, scope) => (scope === 'night' ? here(S).filter(x => x.id !== W.id) : here(S).filter(x => Village.EMPLOYER[x.role] === W.role));
 function putTo(S, R, byId, scope) {
   R.charter.askedAt[byId + '/' + scope] = S.t;
-  const a = Charter.ask(R.charter, 'delegate', { trust: R.rel.trust, resentment: (R.stats.res - 1) / 6 });
-  if (a === 'yes') { Charter.grant(R.charter, byId, scope); note(S, 'agreed', R.id, `${Cast.get(R.id).called} agrees to answer to ${Cast.get(byId).called} (${scope}).`); }
+  // (night: already accepted, by the night clause; work: an employee, asked about their own employer)
+  const a = scope === 'night' && R.charter.night ? 'yes' : Charter.ask(R.charter, scope === 'work' ? 'employer' : 'delegate', { trust: R.rel.trust, resentment: (R.stats.res - 1) / 6 });
+  if (a === 'yes' && scope === 'night' && R.charter.night) Charter.grant(R.charter, byId, scope);
+  else if (a === 'yes') { Charter.grant(R.charter, byId, scope); note(S, 'agreed', R.id, `${Cast.get(R.id).called} agrees to answer to ${Cast.get(byId).called} (${scope}).`); }
   return a;
 }
 // Authority: granted, it goes into the delegate's charter and each affected resident's, unless they say not yet.
