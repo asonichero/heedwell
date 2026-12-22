@@ -25,10 +25,12 @@ const T = {
   settleDays: 14,         // days with their ideal met, running, to settle
   slipDays: 10,           // days settled with it unmet, running, to fall back to turning
   decline: { wil: 0.03, com: -0.02, val: -0.02 },   // a settled resident's drift a day, before care holds it back
+  trustDaily: 0.004,      // a day looked in on, toward 1
   visitMend: { feelings: 0.02, val: 0.05, sat: 0.05 }, rest: 4.5, ease: 0.04, neglect: { feelings: -0.025, val: -0.05, sat: -0.08 },
   complianceFade: 0.9,    // a day (subbi: a tenth a day)
   resFade: 0.06,          // a day, while their feelings are warm
-  earnDays: 21,           // good days to earn authority
+  earnDays: 21,           // good days to earn authority (ordinary days hold, bad ones cost two)
+  earn: { com: 3.5, rise: 1.5, res: 3.5 },
   letterEvery: [3, 6],    // days between letters while there's a bed free
   getAwayHours: 72,       // after the evidence fades: past this, it's got away with
   wageKey: 12, wage: 6,
@@ -61,7 +63,8 @@ function arrive(S, id) {
   home.who.push(id); if (role) S.roles[role] = id;
   S.residents[id] = R;
   // (the Watcher's authority, once granted, is part of every charter signed after it)
-  for (const W of here(S)) if (W.authority.night && W.id !== id) Charter.grant(R.charter, W.id, 'night');
+  // (authority already given to someone over them is put to them, and they can say not yet)
+  for (const W of here(S)) if (W.id !== id) for (const scope of ['work', 'night']) if (W.authority[scope] && over(S, W, scope).some(x => x.id === id)) putTo(S, R, W.id, scope);
   note(S, 'arrive', id, `${Cast.full(id)} arrives, signs the charter, and takes up ${role ? Village.ROLES[role].label.toLowerCase() : 'no role yet'}.`);
   return R;
 }
@@ -215,12 +218,25 @@ function daily(S, rng) {
     if (!R.talk && R.lowFeel >= 2) { R.talk = 'serious'; R.talkSince = S.t; note(S, 'talk', R.id, `${Cast.get(R.id).called} asks for a serious talk: “I don’t think you even like me any more.”`); }
     else if (!R.talk && R.unhappy >= 3) { R.talk = 'leave'; R.talkSince = S.t; note(S, 'talk', R.id, `${Cast.get(R.id).called} asks to leave Heedwell.`); }
     else if (R.talk && S.t - R.talkSince >= 2 * DAY) leave(S, R, R.talk === 'serious' ? 'unheard' : 'asked');
-    // Authority, earned: employers and the Watcher, by a stretch of good days.
+    // Authority, earned: employers and the Watcher, by weeks of running their trade well, fairly, and keeping their own breaches down.
+    // A good day: at most two breaches of their own in the last fortnight, steadier than they came (Composure up by T.earn.rise, or at
+    // T.earn.com), no grudge (Resentment), and no overstepping.
+    // An ordinary day holds; a bad stretch loses ground twice as fast. They ask only once there's someone to hold to account.
     if (R.role && (Object.values(Village.EMPLOYER).includes(R.role) || R.role === 'watcher')) {
-      const mine = S.incidents.some(x => x.who === R.id && x.t > S.t - 7 * DAY);
-      R.earn = !mine && R.stats.com >= 4 && R.stats.res <= 3 ? R.earn + 1 : Math.max(0, R.earn - 1);
       const scope = R.role === 'watcher' ? 'night' : 'work';
-      if (R.earn >= T.earnDays && !R.authority[scope] && !R.asking) { R.asking = scope; note(S, 'authority', R.id, `${Cast.get(R.id).called} asks for the authority to hold ${scope === 'night' ? 'residents on the night round' : 'their ' + (Object.keys(Village.EMPLOYER).find(k => Village.EMPLOYER[k] === R.role) || 'employee')} to account.`); }
+      const fortnight = S.incidents.filter(x => x.who === R.id && x.t > S.t - 14 * DAY);
+      const overstepped = fortnight.some(x => x.kind === 'overstep'), slips = fortnight.length;
+      const steady = R.stats.com >= Math.min(T.earn.com, Cast.get(R.id).base.com + T.earn.rise) && R.stats.res <= T.earn.res;
+      R.earn = !overstepped && slips <= 2 && steady ? R.earn + 1 : !overstepped && slips <= 4 ? R.earn : Math.max(0, R.earn - 2);
+      const under = over(S, R, scope);
+      if (R.earn >= T.earnDays && under.length && !R.authority[scope] && !R.asking) { R.asking = scope; note(S, 'authority', R.id, `${Cast.get(R.id).called} asks for the authority to hold ${scope === 'night' ? 'residents on the night round' : Cast.get(under[0].id).called} to account.`); }
+    }
+    // (trust: built slowly by being looked in on, with nothing unfair done to them in the last week)
+    if (cared && !S.incidents.some(x => x.blamed === R.id && x.verdict === 'unwarranted' && x.dealtAt > S.t - 7 * DAY)) R.rel.trust = r3(clamp(R.rel.trust + T.trustDaily * (1 - R.rel.trust), 0, 1));
+    // (a not yet is asked again after a week)
+    for (const W of here(S)) if (W.id !== R.id) for (const scope of ['work', 'night']) {
+      if (!W.authority[scope] || R.charter.delegates.some(d => d.by === W.id && d.scope === scope) || !over(S, W, scope).some(x => x.id === R.id)) continue;
+      const k = W.id + '/' + scope; if (S.t - (R.charter.askedAt[k] || 0) >= 7 * DAY) putTo(S, R, W.id, scope);
     }
     Memory.prune(R.memory, S.t * 60e3);
   }
@@ -368,14 +384,21 @@ function talk(S, id, answer) {
   } else { leave(S, R, 'asked'); out = 'left'; }
   S.rng = rng.state; return out;
 }
+// Who an authority covers: everyone else, on the night round; their own employees, at work.
+const over = (S, W, scope) => (scope === 'night' ? here(S).filter(x => x.id !== W.id) : here(S).filter(x => Village.EMPLOYER[x.role] === W.role));
+function putTo(S, R, byId, scope) {
+  R.charter.askedAt[byId + '/' + scope] = S.t;
+  const a = Charter.ask(R.charter, 'delegate', { trust: R.rel.trust, resentment: (R.stats.res - 1) / 6 });
+  if (a === 'yes') { Charter.grant(R.charter, byId, scope); note(S, 'agreed', R.id, `${Cast.get(R.id).called} agrees to answer to ${Cast.get(byId).called} (${scope}).`); }
+  return a;
+}
 // Authority: granted, it goes into the delegate's charter and each affected resident's, unless they say not yet.
 function grant(S, byId, scope, yes) {
   const W = S.residents[byId]; if (!W) return null;
   W.asking = null; if (!yes) { W.earn = Math.floor(T.earnDays / 2); return { granted: false }; }
   W.authority[scope] = true;
-  const over = scope === 'night' ? here(S).filter(x => x.id !== byId) : here(S).filter(x => Village.EMPLOYER[x.role] === W.role);
   const said = {};
-  for (const R of over) { const a = Charter.ask(R.charter, 'delegate', { trust: R.rel.trust, resentment: (R.stats.res - 1) / 6 }); said[R.id] = a; if (a === 'yes') Charter.grant(R.charter, byId, scope); }
+  for (const R of over(S, W, scope)) said[R.id] = putTo(S, R, byId, scope);
   note(S, 'granted', byId, `${Cast.get(byId).called} is given authority (${scope}).`);
   return { granted: true, said };
 }

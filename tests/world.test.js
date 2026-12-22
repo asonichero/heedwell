@@ -174,3 +174,25 @@ test('every role in the table is filled by the end in each mix', () => {
     for (const k of Village.KEY) assert.ok(S.roles[k], `${mix}: ${k}`);
   }
 });
+test('a not yet is asked again a week later, and a newcomer is asked on arrival', () => {
+  const S = W.create({ seed: 4 }); W.arrive(S, 'simon');
+  const simon = S.residents.simon; simon.rel.trust = 0.1;
+  S.residents.gretel.asking = 'work';
+  assert.equal(W.grant(S, 'gretel', 'work', true).said.simon, 'not yet');
+  simon.rel.trust = 0.9; simon.stats.res = 1;
+  W.advance(S, 3 * Cal.DAY);
+  assert.ok(!Charter.delegateAllows(simon.charter, 'gretel', 'work', 'lines'), 'not asked again yet');
+  W.advance(S, 5 * Cal.DAY);
+  assert.ok(Charter.delegateAllows(simon.charter, 'gretel', 'work', 'lines'), 'asked again, and agreed');
+  // (the Watcher's authority, put to someone who arrives after it)
+  const T = W.create({ seed: 4 }); T.ledger.coins = 1000; W.repair(T, 'cottage3'); W.arrive(T, 'william'); T.residents.william.authority.night = true;
+  const R = W.arrive(T, 'rose');
+  assert.ok(R.charter.askedAt['william/night'] != null, 'asked, not signed for them');
+});
+test('earning authority: steadier than they came is enough, whatever they started at', () => {
+  const S = W.create({ mix: 'men', seed: 6 }); W.arrive(S, 'tom');
+  const hans = S.residents.hans; hans.lastVisit = S.t;
+  S.incidents = []; hans.stats.com = 2.6; hans.stats.res = 1;
+  for (let d = 0; d < W.T.earnDays + 1; d++) { S.incidents = S.incidents.filter(x => x.who !== 'hans'); hans.stats.com = Math.max(hans.stats.com, 2.6); W.advance(S, Cal.DAY); }
+  assert.equal(hans.asking, 'work', 'Hans (Composure 1 on arrival) asks once he holds 2.5');
+});

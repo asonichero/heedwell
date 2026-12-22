@@ -71,7 +71,7 @@ function fit(w, sev) {
 // What it does. stats: changes to the six (1–7); rel: changes to trust, feelings, compliance, submission (0–1).
 function effects(verdict, sev, diff) {
   switch (verdict) {
-    case 'fair': return { stats: { wil: -0.35, com: 0.35, att: 0.15 }, rel: { compliance: 0.05, submission: 0.01 } };
+    case 'fair': return { stats: { wil: -0.35, com: 0.35, att: 0.15 }, rel: { trust: 0.006, compliance: 0.05, submission: 0.01 } };
     case 'lenient': return { stats: { wil: 0.1, com: -0.05 }, rel: { compliance: 0.01 } };
     case 'harsh': { const x = Math.max(0, diff - 0.7); return { stats: { res: r3(0.2 + 0.6 * x), val: r3(-0.15 - 0.4 * x), wil: -0.1 }, rel: { trust: r3(-0.02 * x), feelings: r3(-0.02 - 0.02 * x), compliance: 0.02 }, harsh: true }; }
     case 'unwarranted': return { stats: { res: 1.0, val: -0.8, sat: -0.3 }, rel: { trust: -0.06, feelings: -0.06 }, unfair: true };
