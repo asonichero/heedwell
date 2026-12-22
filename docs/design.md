@@ -24,14 +24,20 @@ These were settled on 22 December 2026, before any code.
 | --- | --- |
 | Which version of shared characters | Fenwick’s (names, ages, roles, histories), with birchwood’s six stats mapped onto them |
 | Who gives consequences | You, plus delegates: you can give a resident authority over others, and it’s written into the affected residents’ charters |
+| Delegates’ powers | By default warnings, restitution, extra work and lines. A charter can add more, up to spanking, if both residents agree |
+| Consequences | subbi’s set, plus restitution, extra work and curfew, all weighed on subbi’s scale |
 | How it’s played | A walking pixel avatar on a top-down map, on a game clock (about 2 game minutes a second, as in redlessons) |
-| Stop word | Each resident chooses their own in their charter. Calling it costs them, birchwood-style, and repeated calls make them leave |
+| Time away | The village waits while you’re not playing |
+| Evenings | No limit on whom you visit: the evening ends at your bedtime, and walking between homes takes time |
+| Stop word | Each resident chooses their own in their charter. Calling it costs them, birchwood-style, and repeated calls make them leave. Near their limit, a resident may hold back from calling it, and it shows |
+| Over the arm | Whatever is to hand where it happens: a settle at the manor, a bench or a table’s edge in their home |
 | Romance and intimacy | Left out entirely |
 | The player | subbi’s unnamed “You”: you set how you look and present, and what residents call you |
 | Your day beyond the residents | Village upkeep: homes, jobs, repairs and an income from the residents’ trades. No farming |
 | How the village fills | It grows: a few residents at the start, then others write asking to come, you interview them and draw up a charter together |
-| Cast mix | Your choice at a new game: women only, men only, or all |
+| Cast mix | Your choice at a new game: women only, men only, or all. The pool is balanced so that each choice works |
 | Ending | Both: residents can grow past their flaws and move on, inside a village that never ends |
+| Code | A clean repo, with subbi modules ported one at a time as each is needed |
 | First deliverable | This design brief, reviewed before any code |
 
 ## What comes from each source
@@ -83,7 +89,7 @@ Each resident is a fenwick character sheet (name, age, tale, core flaw, how they
 
 **The cast pool.** At a new game you choose women only, men only, or all. The pool is filtered by that, and the village draws from it as it grows. The starting three are picked from whoever matches.
 
-| Resident | Tale | Age | Core flaw (fenwick unless noted) |
+| Resident | Tale | Age | Core flaw |
 | --- | --- | --- | --- |
 | Marigold (Goldie) | Goldilocks | 18 | Carelessness, daydreaming, using others’ property without asking |
 | Rose (Red) | Little Red Riding Hood | 19 | Naivety, distraction, ignoring warnings |
@@ -94,16 +100,24 @@ Each resident is a fenwick character sheet (name, age, tale, core flaw, how they
 | Snow White | Snow White | 18 | Gullibility, can’t turn away a stranger |
 | Cicely | The Goose Girl (the false bride) | 20 | Deceit, out of envy |
 | Adela | The Goose Girl (the true bride) | 19 | Meekness: keeps her word even against herself |
-| Jack | Jack and the Beanstalk (birchwood) | 28 | It always worked out: reckless, takes what isn’t his |
-| Hans | The boy who never learned to shiver (birchwood) | 27 | Fearless to the point of foolishness, unmoved by consequence |
-| Hansel | Hansel and Gretel | to set | To be written (Gretel’s brother, named in fenwick) |
-| Bo Peep | Little Bo Peep (redlessons) | 18 | Loses track of what she’s responsible for |
-| Georgie Dunn | Georgie Porgie (redlessons) | 19 | Kisses and runs: takes liberties, then flees what follows |
-| Peter Fowler | Peter the Piper (redlessons) | 21 | To be written |
-| Lucy Locket, Kitty Fisher | Lucy Locket (redlessons) | 20, 24 | Carelessness and quarrelling over what’s lost and found |
-| William Dunn | Wee Willie Winkie (redlessons) | 42 | To be written: the Watchman, and a natural delegate for curfew |
+| Bo Peep | Little Bo Peep | 18 | Loses track of what she’s responsible for, and trusts it’ll come home by itself |
+| Lucy Locket | Lucy Locket | 20 | Careless with what’s hers, then quarrels over who has it |
+| Kitty Fisher | Lucy Locket | 24 | Keeps what she finds: finders keepers |
+| Jack | Jack and the Beanstalk | 28 | It always worked out: reckless, takes what isn’t his |
+| Hans | The boy who never learned to shiver | 27 | Fearless to the point of foolishness, unmoved by consequence |
+| Hansel *(draft)* | Hansel and Gretel | 21 | Greed and a sweet tooth: follows wherever comfort is offered, and trusts it too easily |
+| Georgie Dunn | Georgie Porgie | 19 | Kisses and runs: takes liberties, then flees what follows |
+| Peter Fowler *(to flesh out)* | Peter the Piper (redlessons) | 21 | Draft: says yes to everyone, then quietly doesn’t do it, and slips off to his birds |
+| Tom *(draft)* | Tom, the Piper’s Son (from redlessons’ Tom Ferrier) | 20 | Dares and showing off: steals or breaks things for the thrill of it, then runs when caught |
+| Puck, Robin Goodfellow *(draft)* | Little Jack Horner and Jack Be Nimble | 24 | Helps himself and congratulates himself for it (“what a good boy am I”), and shows off recklessly near fire and danger |
+| The Frog Prince *(draft)* | The Frog Prince | 25 | Entitlement: expects favours and promises kept for him, but keeps none himself |
+| Little Boy Blue *(draft)* | Little Boy Blue | 20 | Sleeps on duty: the sheep in the meadow, the cows in the corn. Heedwell’s second shepherd, alongside Bo Peep |
+| The miller’s son *(draft)* | Puss in Boots | 22 | Lets others scheme and lie on his behalf, and takes credit he hasn’t earned |
+| Simple Simon *(draft)* | Simple Simon, broadened from the chapbook *Simple Simon’s Misfortunes* | 22 | Blunders: takes instructions literally, gets them wrong, and wants things without paying for them |
+| Nico *(draft)* | A Pinocchio figure (no wooden origin) | 21 | Lies, truancy, and being easily led astray by bad company |
+| William Dunn *(draft)* | Wee Willie Winkie | 42 | Officious: oversteps his authority as the Watchman and pries into others’ business. A natural delegate for curfew, and a test of delegates |
 
-The pool leans heavily towards women, because fenwick’s heroines are all women. A men-only game needs about five more men written (see Open questions).
+The pool holds 12 women and 13 men, so a women-only, men-only or mixed game each has a full village to draw from. Both single-sex games have a shepherd (Bo Peep or Little Boy Blue), and a mixed game has both. Rows marked *draft* or *to flesh out* are proposals for review.
 
 **Backstories.** Fenwick’s histories are kept but moved to Heedwell: each resident’s story stopped before its lesson, and they wrote asking to come. Family ties inside the pool (Gretel and Hansel; Georgie and William) are kept. Ties outside it (Goldie’s father the smith, Rose’s mother) are dropped or rewritten. Redlessons’ “eighteen and young for it” framing of Bo Peep is dropped: she is a grown woman.
 
@@ -123,6 +137,8 @@ A charter is subbi’s terms page, made into a signed document per resident, and
 **The stop word** (birchwood’s rule, as decided). Saying it stops any consequence at once, and nothing overrides it. It also costs them: Valued −2, Satisfaction −1, Composure −1, Resentment +1. On the second call, if their Resentment is 6 or more, or otherwise on the third, they leave Heedwell for good. Calls count over the resident’s whole stay.
 
 The count is not shown on screen, but residents talk about it (“I’ve used it twice. I won’t again.”), so you know where things stand.
+
+**Holding back.** A resident close to their limit (one call left) may push through instead of calling it. They’re likelier to hold back the more they want to stay, the more they trust you and the prouder they are. It always shows: distress past the point where they’d normally call it, a line that gives it away (“I’m fine. Keep going. I’m *fine*.”), and a warning on the distress bar. Noticing and stopping is up to you. Stopping without being asked costs them nothing and builds trust. Carrying on past it counts as too harsh, whatever the breach, with subbi’s costs to feelings and Resentment, and the resident brings it up when you talk it through.
 
 **Leaving at any time.** Apart from the stop word, a resident leaves:
 
@@ -177,13 +193,13 @@ Discipline is subbi’s engine, kept as it works now: every consequence has a we
 | Corner time | Watched in your study or at home: fidgeting for attitude or strain, calling it out, more time, top-ups | subbi |
 | Curfew | An earlier curfew for a set number of days, kept at home; broken, it’s a breach (keeping to a grounding) | subbi’s early night and grounding |
 | Lost privileges | The inn, evenings on the green, the fair, visiting a friend, for a set time | subbi |
-| Spanking | subbi’s spanking screen exactly: warmed up with your hand, implements to hand once warm, *Count them*, clothes, marks, cream, over your knee or over the arm of a settle, their stop word | subbi |
+| Spanking | subbi’s spanking screen exactly: warmed up with your hand, implements to hand once warm, *Count them*, clothes, marks, cream, over your knee or over whatever is to hand, their stop word | subbi |
 
-Spankings happen in private, in your study or in their own home. The paddle and belt open by subbi’s ladder (taken well, trust, a calm fortnight), and they may ask for them, offer, or be asked.
+Spankings happen in private, in your study or in their own home. Over the arm uses whatever is to hand there: a settle at the manor, a bench or a table’s edge in a cottage, each drawn in subbi’s over-the-arm pose. The paddle and belt open by subbi’s ladder (taken well, trust, a calm fortnight), and they may ask for them, offer, or be asked.
 
-**Delegates.** You can give a resident authority over another, for a scope you define: a housemate over shared chores, the Watchman over curfew, an employer at work. Both charters must say so: the delegate’s (they agree to hold it) and the affected resident’s (they accept it, and which consequences the delegate may give). A delegate can give only warnings, restitution, extra work and lines unless the charter goes further. Delegates have temperaments and flaws of their own. They can be too harsh, too lenient or unfair, and you hear about it. You can overturn a delegate’s decision, which costs the delegate some Valued and helps the resident.
+**Delegates.** You can give a resident authority over another, for a scope you define: a housemate over shared chores, the Watchman over curfew, an employer at work. Both charters must say so: the delegate’s (they agree to hold it) and the affected resident’s (they accept it, and which consequences the delegate may give). By default a delegate can give only warnings, restitution, extra work and lines. A charter can add more, up to spanking, if both residents agree to it. Delegates have temperaments and flaws of their own. They can be too harsh, too lenient or unfair, and you hear about it. You can overturn a delegate’s decision, which costs the delegate some Valued and helps the resident.
 
-**Aftercare** is subbi’s: held after, warm words, talking it through when they’re upset with you, “I got that wrong” within the hour, checking in the day after, and “what would you like to do?”. Birchwood’s candle (five marks a night, spent on reprieves and aftercare) becomes your **evening time**: you can’t see everyone. Choosing whom you go to each evening is the pressure that stops kindness to everyone being a solved game.
+**Aftercare** is subbi’s: held after, warm words, talking it through when they’re upset with you, “I got that wrong” within the hour, checking in the day after, and “what would you like to do?”. There is no budget for it. Birchwood’s candle is dropped, and the limit is the game clock: the evening ends at your bedtime, and walking between homes takes time. In a large village you can’t reach everyone, and those you missed notice.
 
 **The village sees it.** Residents notice who’s been corrected (sitting gingerly, missing from the inn) and react according to their temperaments: sympathy, gloating, worry that they’re next. A fair consequence steadies the village. An unfair one spreads Resentment beyond the person who got it.
 
@@ -232,19 +248,13 @@ The pieces that are new are the tile map and movement, multi-resident `world.js`
 **Milestones:**
 
 1. **This brief**, reviewed and agreed.
-2. **The engine, headless**: subbi ported to many residents, with stats, charters, schedules, the week, incidents, catching, judging, consequences and delegates. Tested, with the balance harness showing that fair play keeps residents and unfair play loses them.
+2. **The engine, headless**: a clean repo with subbi’s modules ported one at a time (rng, save, pain, correction, discipline, memory, lines), and a new village world with stats, charters, schedules, the week, incidents, catching, judging, consequences and delegates. Tested, with the balance harness showing that fair play keeps residents and unfair play loses them.
 3. **The vertical slice**: the PWA shell, the village map you can walk, your manor, three residents with routines and jobs, one full incident loop from flaw to aftercare, the spanking screen, and saving.
 4. **The full cast and upkeep**: the whole pool, arrivals and interviews, homes and jobs, the ledger and repairs.
 5. **Growth and seasons**: moving on, staying free, the record, the fair, and seasonal events.
 
 ## Open questions
 
-- [ ] **Restitution, extra work and curfew.** subbi has no restitution or extra work, and its nearest thing to curfew is an early night and grounding. This brief adds them on subbi’s weight scale (see Discipline). Is that the intent, or should Heedwell offer only subbi’s own set?
-- [ ] **Stop word costs.** Under birchwood’s rule, a resident near their limit has a reason not to call it when they should. Should residents ever hold back for that reason, or always call it when they need to and accept the cost?
-- [ ] **Men-only games.** The pool has about six men against eleven women. Which tales should the extra men come from (for example the Frog Prince, Puss in Boots’s miller’s son, Simple Simon, Little Jack Horner, Tom the Piper’s Son)?
-- [ ] **Flaws still to write** for Hansel, Peter Fowler and William Dunn, and whether redlessons’ Agnes Thatcher and the Barrows join the pool.
-- [ ] **The village waits while you’re away.** This differs from subbi, which runs in real time. Confirm, or should days catch up?
-- [ ] **Evening time.** How many visits a night (birchwood’s candle was five marks)?
-- [ ] **Delegates’ default powers.** Is warnings, restitution, extra work and lines the right default, or should delegates never be allowed to spank, whatever the charter says?
-- [ ] **Over the arm.** subbi uses the sofa arm. Heedwell’s period setting suggests a settle or the arm of a chair in your study. Which?
-- [ ] **The code.** Fork subbi’s code into this repo and reshape it, or start clean and copy modules across as each is ported?
+- [ ] **Draft characters.** Review the draft flaws for Hansel, Tom, Puck, the Frog Prince, Little Boy Blue, the miller’s son, Simple Simon, Nico and William Dunn, and flesh out Peter Fowler.
+- [ ] **Redlessons’ other cast.** Should Agnes Thatcher and the Barrows (Wee Barrow, 22, from Goldilocks’s bears) join the pool?
+- [ ] **Starting three.** Pick a starting trio for each cast mix, or draw them at random from the matching pool?
