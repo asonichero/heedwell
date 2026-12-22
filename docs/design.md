@@ -30,7 +30,7 @@ These were settled on 22 December 2026, before any code.
 | Time away | The village waits while you’re not playing |
 | Evenings | No limit on whom you visit: the evening ends at your bedtime, and walking between homes takes time |
 | Stop word | Each resident chooses their own in their charter. Calling it costs them, birchwood-style, and repeated calls make them leave. Near their limit, a resident may hold back from calling it, and it shows |
-| Over the arm | Whatever is to hand where it happens: a settle at the manor, a bench or a table’s edge in their home. Breaches can be dealt with in situ, witnessed if the charter allows, or held for an evening reckoning. Consequences can be viewed from above (subbi) or from the front |
+| Over the arm | Whatever is to hand where it happens: a settle at the manor, a bench or a table’s edge in their home. Breaches can be dealt with in situ, witnessed if the charter allows, or held for an evening reckoning. Consequences can be viewed from above (subbi) or from the side |
 | Romance and intimacy | Left out entirely |
 | The player | subbi’s unnamed “You”: you set how you look and present, and what residents call you |
 | Your day beyond the residents | Village upkeep: homes, jobs, repairs and an income from the residents’ trades. No farming |
@@ -114,7 +114,7 @@ Each resident is a fenwick character sheet (name, age, tale, core flaw, how they
 | Colin Miller | Puss in Boots (the miller’s son, “Marquis of Carabas”) | 22 | Lets others scheme and lie on his behalf, and takes credit he hasn’t earned |
 | Simon Pye | Simple Simon, broadened from the chapbook *Simple Simon’s Misfortunes* | 22 | Blunders: takes instructions literally, gets them wrong, and wants things without paying for them |
 | Nico Lorenzini | A Pinocchio figure (no wooden origin; surname from Collodi’s real name) | 21 | Lies, truancy, and being easily led astray by bad company |
-| William Winkle | Wee Willie Winkie | 23 | Officious: oversteps his authority as the Watchman and pries into others’ business. A natural delegate for curfew, and a test of delegates |
+| William Winkle | Wee Willie Winkie | 23 | Officious: oversteps his authority as the Watcher and pries into others’ business. A natural delegate for curfew, and a test of delegates |
 
 The pool holds 12 women and 12 men, so a women-only, men-only or mixed game each has a full village to draw from. Both single-sex games have a shepherd (Peep or Davey Blue), and a mixed game has both. Each surname hints at its tale without naming it.
 
@@ -206,9 +206,12 @@ Discipline happens where the breach is found or is held for later, as below. Ove
 
 Witnesses react according to their temperaments: sympathy, gloating, embarrassment, or a quiet resolve not to be next. A witnessed consequence weighs a little more (as bare corner time does in subbi), and costs more Composure for a proud resident. Residents can also witness a consequence they caused, which counts towards restitution.
 
-**Breaches caught on the night round.** The Watchman deals with breaches in situ by default (curfew broken, someone out where they shouldn’t be), within what the charters allow delegates. A breach he holds is dealt with the following day, after lunch, when he rises.
+**Breaches caught on the night round.** The Watcher (the night-watch role, named without gender so it fits William or Lucy) works nights and sleeps until after lunch.
 
-**Delegates.** You can give a resident authority over another, for a scope you define: a housemate over shared chores, the Watchman over curfew, an employer at work. Both charters must say so: the delegate’s (they agree to hold it) and the affected resident’s (they accept it, and which consequences the delegate may give). By default a delegate can give only warnings, restitution, extra work and lines. A charter can add more, up to spanking, if both residents agree to it. Delegates have temperaments and flaws of their own. They can be too harsh, too lenient or unfair, and you hear about it. You can overturn a delegate’s decision, which costs the delegate some Valued and helps the resident.
+- **Caught by the Watcher.** If their charter makes them a delegate with authority over that resident and that breach, they deal with it in situ. If not, they report it to you the following day when they wake, and you deal with it from there.
+- **The Watcher caught by you** in a breach on their round (asleep at the bell, prying, overstepping): you can deal with it in situ, or hold it until they wake after lunch the following day.
+
+**Delegates.** You can give a resident authority over another, for a scope you define: a housemate over shared chores, the Watcher over curfew, an employer at work. Both charters must say so: the delegate’s (they agree to hold it) and the affected resident’s (they accept it, and which consequences the delegate may give). By default a delegate can give only warnings, restitution, extra work and lines. A charter can add more, up to spanking, if both residents agree to it. Delegates have temperaments and flaws of their own. They can be too harsh, too lenient or unfair, and you hear about it. You can overturn a delegate’s decision, which costs the delegate some Valued and helps the resident.
 
 **Aftercare** is subbi’s: held after, warm words, talking it through when they’re upset with you, “I got that wrong” within the hour, checking in the day after, and “what would you like to do?”. There is no budget for it. Birchwood’s candle is dropped, and the limit is the game clock: the evening ends at your bedtime, and walking between homes takes time. In a large village you can’t reach everyone, and those you missed notice.
 
@@ -244,7 +247,7 @@ The defaults are offered at the interview and usually taken, but you decide: you
 | Farmhand | Farm |  | Hansel Brandt |  | Off wherever there’s food and comfort |
 | Shepherd | The flock and pinfold | Yes | Philippa (Peep) Beaumont | Men: Davey Blue | Strays; gates left open |
 | Cowherd and hayward | Meadow and pinfold |  | Davey Blue |  | Asleep under the haystack; the cows in the corn |
-| Watchman | Curfew bell and night round | Yes | William Winkle | Women: Lucy Locket | Oversteps and pries; or, for Lucy, the lantern lost and the blame argued |
+| Watcher | Curfew bell and night round | Yes | William Winkle | Women: Lucy Locket | Oversteps and pries; or, for Lucy, the lantern lost and the blame argued |
 | Water and well | Well and pond |  | Florian Wells |  | Leaves the hauling to whoever he can talk into it |
 | Washhouse | Washhouse by the stream |  | Eleanor Ashby |  | Takes on everyone’s washing, falls behind, and is out after curfew to catch up |
 | Poultry and geese | Behind the farm |  | Adela Gosling |  | Bullied into others’ work and says nothing |
@@ -269,11 +272,11 @@ The defaults are offered at the interview and usually taken, but you decide: you
 | Smith | Eleanor | Hans |
 | Gardener | Rapunzel | Puck |
 | Shepherd | Philippa | Davey |
-| Watchman | Lucy | William |
+| Watcher | Lucy | William |
 | Farmer | Adela | Jack |
 | Left for extras | Marigold, Eira | Tom, Nico |
 
-**While the village grows**, an empty key role has a cost you feel: no baker means bread from the carrier at a cost to the ledger, no Watchman means you ring the bell yourself, no shepherd means beasts in the gardens, no farmer means less food and income. An empty extra role closes, with a mild cost (hauling your own water, slower repairs).
+**While the village grows**, an empty key role has a cost you feel: no baker means bread from the carrier at a cost to the ledger, no Watcher means you ring the bell yourself, no shepherd means beasts in the gardens, no farmer means less food and income. An empty extra role closes, with a mild cost (hauling your own water, slower repairs).
 
 **When a stand-in arrives in a mixed game**, they take their own default role: stand-ins apply only when the default resident can’t come.
 
@@ -297,7 +300,7 @@ Residents never move on. Each has a growth arc that can be completed, and once i
 
 **Look.** subbi’s pixel art throughout: everything drawn in code at low resolution into a material buffer, rendered with outlines, shading, light and cast shadows, and scaled up in whole-number steps. There are no image files apart from the app icons. The village map is top-down at a three-quarter angle, Stardew-style, on a tile grid. Residents and your avatar use subbi’s avatar parts (big head, short legs, kept to an adult’s proportions) with four-direction walk cycles. Portraits in conversations come from subbi’s `figure.js`.
 
-**Two views of a consequence.** The spanking close-up has subbi’s top view (`scene.js` as it stands) and a new front view, level with the resident, showing their face and the setting behind them. In situ, witnesses show in the background of the front view. You can switch views at any time.
+**Two views of a consequence.** The spanking close-up has subbi’s top view (`scene.js` as it stands) and a new side view: you facing forward, the resident over your knee, seen side on, with their face and the setting behind. In situ, witnesses show in the background of the side view. You can switch views at any time.
 
 Day and night light, lanterns at dusk, and the season’s palette come from redlessons’ calendar.
 
