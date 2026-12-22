@@ -49,7 +49,7 @@ subbi is the base: Heedwell starts as a fork of its engine and look, and the oth
 | [subbi](https://github.com/asonichero/subbi) | Pixel renderer (`js/ui/pix.js`), font, PWA shell (`sw.js`, manifest), save/export/import, seeded RNG, house rules (`rules.js`), the four ways of catching, memory and recall (`memory.js`), terms and limits (`sub.js`), aftercare and talking it through (`talk.js`, `lines.js`), the discipline and fit engine (`discipline.js`), the spanking (`correction.js`, `pain.js`, `ui/spank.js`, `ui/scene.js`), corner time, lines, marks and cream, feelings and trust, the balance harness | Ported. `world.js` goes from one sub in one room to many residents in a village |
 | [birchwood](https://github.com/asonichero/birchwood) | The six stats: Wilfulness, Attention, Resentment, Satisfaction, Valued, Composure; each character’s quirks in how stats move; moving-on thresholds; the stop word’s costs and leaving after repeated calls; chores with difficulty and paired chores | Data and rules, rewritten for 2D. Its three.js scene is not used |
 | [fenwick](https://github.com/asonichero/fenwick) | The cast: names, ages, roles, histories, core flaws, how each resists, temperaments (`js/cast.js`, `docs/gdd.md`) | Data, with backstories rewritten for Heedwell (see Residents) |
-| [redlessons](https://github.com/asonichero/redlessons) | Village size and layout (one street, the green, inn, bakery, forge, mill, cottages, pinfold); villagers’ daily schedules worked out from day and time; the seven-day week; curfew and the bell; errands with a grace period; the rhyme cast (Bo Peep, Georgie, Tom, Peter, Mary’s garden, Agnes and others) | Layout redrawn as a top-down tile map; schedules and calendar ported as logic |
+| [redlessons](https://github.com/asonichero/redlessons) | Village size and layout (one street, the green, inn, bakery, forge, mill, cottages, pinfold); villagers’ daily schedules worked out from day and time; the seven-day week; curfew and the bell; errands with a grace period; the rhyme cast (Bo Peep, Georgie, Tom, Wee Willie Winkie, Lucy Locket, Kitty Fisher) | Layout redrawn as a top-down tile map; schedules and calendar ported as logic |
 
 The 3D engines in birchwood, fenwick and redlessons (three.js, glTF figures, mocap) are not carried over. Everything is drawn in subbi’s pixel style.
 
@@ -91,35 +91,34 @@ Each resident is a fenwick character sheet (name, age, tale, core flaw, how they
 
 | Resident | Tale | Age | Core flaw |
 | --- | --- | --- | --- |
-| Marigold (Goldie) | Goldilocks | 18 | Carelessness, daydreaming, using others’ property without asking |
-| Rose (Red) | Little Red Riding Hood | 19 | Naivety, distraction, ignoring warnings |
-| Belle | Beauty and the Beast | 20 | Obstinacy, intellectual pride, testing forbidden boundaries |
-| Eleanor | Cinderella | 20 | Self-neglect, letting herself be exploited, sneaking out at night |
-| Gretel | Hansel and Gretel | 19 | Distrust born of scarcity, lying by reflex, hoarding food |
-| Rapunzel | Rapunzel | 20 | Ignorance of the world, wandering into danger out of wonder |
-| Snow White | Snow White | 18 | Gullibility, can’t turn away a stranger |
-| Cicely | The Goose Girl (the false bride) | 20 | Deceit, out of envy |
-| Adela | The Goose Girl (the true bride) | 19 | Meekness: keeps her word even against herself |
+| Marigold (Goldie) Locke | Goldilocks | 18 | Carelessness, daydreaming, using others’ property without asking |
+| Rose (Red) Ridley | Little Red Riding Hood | 19 | Naivety, distraction, ignoring warnings |
+| Belle Beaumont | Beauty and the Beast | 20 | Obstinacy, intellectual pride, testing forbidden boundaries |
+| Eleanor (Cinders) Ashby | Cinderella | 20 | Self-neglect, letting herself be exploited, sneaking out at night |
+| Gretel Brandt | Hansel and Gretel | 19 | Distrust born of scarcity, lying by reflex, hoarding food |
+| Rapunzel Rampling | Rapunzel | 20 | Ignorance of the world, wandering into danger out of wonder |
+| Snow Blanchard | Snow White | 18 | Gullibility, can’t turn away a stranger |
+| Cicely Vane | The Goose Girl (the false bride) | 20 | Deceit, out of envy |
+| Adela Gosling | The Goose Girl (the true bride) | 19 | Meekness: keeps her word even against herself |
 | Bo Peep | Little Bo Peep | 18 | Loses track of what she’s responsible for, and trusts it’ll come home by itself |
 | Lucy Locket | Lucy Locket | 20 | Careless with what’s hers, then quarrels over who has it |
 | Kitty Fisher | Lucy Locket | 24 | Keeps what she finds: finders keepers |
-| Jack | Jack and the Beanstalk | 28 | It always worked out: reckless, takes what isn’t his |
-| Hans | The boy who never learned to shiver | 27 | Fearless to the point of foolishness, unmoved by consequence |
-| Hansel *(draft)* | Hansel and Gretel | 21 | Greed and a sweet tooth: follows wherever comfort is offered, and trusts it too easily |
-| Georgie Dunn | Georgie Porgie | 19 | Kisses and runs: takes liberties, then flees what follows |
-| Peter Fowler *(to flesh out)* | Peter the Piper (redlessons) | 21 | Draft: says yes to everyone, then quietly doesn’t do it, and slips off to his birds |
-| Tom *(draft)* | Tom, the Piper’s Son (from redlessons’ Tom Ferrier) | 20 | Dares and showing off: steals or breaks things for the thrill of it, then runs when caught |
-| Puck, Robin Goodfellow *(draft)* | Little Jack Horner and Jack Be Nimble | 24 | Helps himself and congratulates himself for it (“what a good boy am I”), and shows off recklessly near fire and danger |
-| The Frog Prince *(draft)* | The Frog Prince | 25 | Entitlement: expects favours and promises kept for him, but keeps none himself |
-| Little Boy Blue *(draft)* | Little Boy Blue | 20 | Sleeps on duty: the sheep in the meadow, the cows in the corn. Heedwell’s second shepherd, alongside Bo Peep |
-| The miller’s son *(draft)* | Puss in Boots | 22 | Lets others scheme and lie on his behalf, and takes credit he hasn’t earned |
-| Simple Simon *(draft)* | Simple Simon, broadened from the chapbook *Simple Simon’s Misfortunes* | 22 | Blunders: takes instructions literally, gets them wrong, and wants things without paying for them |
-| Nico *(draft)* | A Pinocchio figure (no wooden origin) | 21 | Lies, truancy, and being easily led astray by bad company |
-| William Dunn *(draft)* | Wee Willie Winkie | 42 | Officious: oversteps his authority as the Watchman and pries into others’ business. A natural delegate for curfew, and a test of delegates |
+| Jack Spriggs | Jack and the Beanstalk | 28 | It always worked out: reckless, takes what isn’t his |
+| Hans Kessler | The boy who never learned to shiver | 27 | Fearless to the point of foolishness, unmoved by consequence |
+| Hansel Brandt *(draft)* | Hansel and Gretel | 21 | Greed and a sweet tooth: follows wherever comfort is offered, and trusts it too easily |
+| Georgie Porter | Georgie Porgie | 19 | Kisses and runs: takes liberties, then flees what follows |
+| Tom Piper *(draft)* | Tom, the Piper’s Son (from redlessons’ Tom Ferrier) | 20 | Dares and showing off: steals or breaks things for the thrill of it, then runs when caught |
+| Robin (Puck) Goodfellow *(draft)* | Little Jack Horner and Jack Be Nimble | 24 | Helps himself and congratulates himself for it (“what a good boy am I”), and shows off recklessly near fire and danger |
+| Florian Wells *(draft)* | The Frog Prince | 25 | Entitlement: expects favours and promises kept for him, but keeps none himself |
+| Davey Blue *(draft)* | Little Boy Blue | 20 | Sleeps on duty: the sheep in the meadow, the cows in the corn. Heedwell’s second shepherd, alongside Bo Peep |
+| Colin Miller *(draft)* | Puss in Boots (the miller’s son, “Marquis of Carabas”) | 22 | Lets others scheme and lie on his behalf, and takes credit he hasn’t earned |
+| Simon Pye *(draft)* | Simple Simon, broadened from the chapbook *Simple Simon’s Misfortunes* | 22 | Blunders: takes instructions literally, gets them wrong, and wants things without paying for them |
+| Nico Lorenzini *(draft)* | A Pinocchio figure (no wooden origin; surname from Collodi’s real name) | 21 | Lies, truancy, and being easily led astray by bad company |
+| William Winkle *(draft)* | Wee Willie Winkie | 42 | Officious: oversteps his authority as the Watchman and pries into others’ business. A natural delegate for curfew, and a test of delegates |
 
-The pool holds 12 women and 13 men, so a women-only, men-only or mixed game each has a full village to draw from. Both single-sex games have a shepherd (Bo Peep or Little Boy Blue), and a mixed game has both. Rows marked *draft* or *to flesh out* are proposals for review.
+The pool holds 12 women and 12 men, so a women-only, men-only or mixed game each has a full village to draw from. Both single-sex games have a shepherd (Bo Peep or Davey Blue), and a mixed game has both. Rows marked *draft* are proposals for review. All surnames are proposals too: each one hints at its tale without naming it.
 
-**Backstories.** Fenwick’s histories are kept but moved to Heedwell: each resident’s story stopped before its lesson, and they wrote asking to come. Family ties inside the pool (Gretel and Hansel; Georgie and William) are kept. Ties outside it (Goldie’s father the smith, Rose’s mother) are dropped or rewritten. Redlessons’ “eighteen and young for it” framing of Bo Peep is dropped: she is a grown woman.
+**Backstories.** Fenwick’s histories are kept but moved to Heedwell: each resident’s story stopped before its lesson, and they wrote asking to come. The one family tie inside the pool, Gretel and Hansel, is kept. Georgie and William are not related. Ties outside it (Goldie’s father the smith, Rose’s mother) are dropped or rewritten. Redlessons’ “eighteen and young for it” framing of Bo Peep is dropped: she is a grown woman.
 
 ## Charters
 
@@ -213,6 +212,43 @@ Your day beyond the residents is running Heedwell: who lives where, who works at
 - **Spending.** Repairs to derelict cottages (which let new residents come), fixing what incidents broke, improvements (a new bench on the green, the inn’s upstairs rooms), and implements, which arrive the next day, as in subbi’s economy plan.
 - **The ledger** in your study shows the week’s takings, wages and repairs owed.
 
+### Roles
+
+Every resident comes with a default role that suits their tale, and their flaw is what goes wrong in it. At the interview the default is offered and usually taken, but you decide: you can place anyone anywhere, then or later, and moving someone is a conversation. A resident in a role that suits them is more Satisfied. One placed against their grain is less Satisfied, but may be further from temptation (Gretel kept away from the larder).
+
+There are 24 roles, one for each resident in the pool. The **core** roles keep the village running, and an empty core role has a cost you feel. The other roles add income and incidents, and simply close while empty.
+
+| Role | Place | Core | Default resident | What tends to go wrong |
+| --- | --- | --- | --- | --- |
+| Baker | Bakery | Yes | Gretel Brandt | Loaves squirrelled away, then denied |
+| Bakery counter and deliveries | Bakery |  | Simon Pye | Pies eaten on the round; orders muddled |
+| Innkeeper | Inn | Yes | Kitty Fisher | Guests’ lost property kept |
+| Serving at the inn | Inn |  | Cicely Vane | Guests’ finery borrowed; blame shifted |
+| Smith | Forge | Yes | Hans Kessler | Reckless at the hearth; ignores the danger to others |
+| Smith’s striker | Forge |  | Tom Piper | Iron and tools taken on a dare |
+| Miller | Mill | Yes | Colin Miller | The apprentice’s work passed off as his own |
+| Miller’s apprentice | Mill |  | Georgie Porter | Off from the mill to the green; trouble with the residents he courts |
+| Farmhand | Farm | Yes | Jack Spriggs | Farm stock sold to the carrier |
+| Farmhand | Farm |  | Hansel Brandt | Off wherever there’s food and comfort |
+| Shepherd | The flock and pinfold | Yes | Bo Peep | Strays; gates left open |
+| Cowherd and hayward | Meadow and pinfold | Yes | Davey Blue | Asleep under the haystack; the cows in the corn |
+| Watchman | Curfew bell and night round | Yes | William Winkle | Oversteps; pries; reports too much, or too little |
+| Water and well | Well and pond | Yes | Florian Wells | Leaves the hauling to whoever he can talk into it |
+| Washhouse | Washhouse by the stream |  | Eleanor Ashby | Takes on everyone’s washing, falls behind, and is out after curfew to catch up |
+| Poultry and geese | Behind the farm |  | Adela Gosling | Bullied into others’ work and says nothing |
+| Gardens and orchard | Green, cottages, orchard |  | Rapunzel Rampling | Climbing, wandering off, the gate left open |
+| Forager | The wood |  | Rose Ridley | In the wood after dusk; off the path |
+| Seamstress | Her cottage |  | Lucy Locket | Work mislaid and quarrelled over |
+| Chandler | Chandlery |  | Robin (Puck) Goodfellow | Candles pocketed; leaping the candlestick near the straw |
+| Carpenter and repairs | Workshop |  | Nico Lorenzini | Truant from jobs; lies about where he’s been. Does the village’s repairs |
+| Manor housekeeper | Your manor |  | Marigold Locke | Your things used without asking |
+| Manor bookkeeper | Your study |  | Belle Beaumont | Reads what she shouldn’t; locks picked |
+| Manor cook | Your kitchen |  | Snow Blanchard | Peddlers let in at the back door |
+
+**Empty core roles.** No baker means bread from the carrier at a cost to the ledger. No Watchman means you ring the bell yourself at half past nine. No water carrier means everyone hauls their own, which drains rest. No shepherd or cowherd means beasts straying into gardens.
+
+**Single-sex games** have 12 residents for 24 roles, so many roles stay empty. Your choices go to the core roles first, and some residents may hold two roles (for example the miller who also keeps the flock), which tires them and raises the chance of incidents.
+
 Upkeep is deliberately lighter than Stardew Valley’s farming. It gives you reasons to walk the village and meet people, rather than competing with them for your time.
 
 ## Growth and moving on
@@ -255,6 +291,6 @@ The pieces that are new are the tile map and movement, multi-resident `world.js`
 
 ## Open questions
 
-- [ ] **Draft characters.** Review the draft flaws for Hansel, Tom, Puck, the Frog Prince, Little Boy Blue, the miller’s son, Simple Simon, Nico and William Dunn, and flesh out Peter Fowler.
+- [ ] **Draft characters.** Review the draft flaws for Hansel, Tom, Puck, Florian, Davey, Colin, Simon, Nico and William, and the proposed surnames and default roles.
 - [ ] **Redlessons’ other cast.** Should Agnes Thatcher and the Barrows (Wee Barrow, 22, from Goldilocks’s bears) join the pool?
 - [ ] **Starting three.** Pick a starting trio for each cast mix, or draw them at random from the matching pool?
