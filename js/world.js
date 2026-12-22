@@ -302,32 +302,37 @@ function finish(S, rng, I, dec) {
   // In situ: witnessed where they stand if their charter allows, else somewhere private nearby, else it's held. (You are never a witness.)
   if (dec.hold) return hold(S, I);
   if (dec.inSitu && I.status === 'known') {
-    const others = here(S).filter(x => x.id !== C.id && Sched.where(x, S.t).place === S.player.place && Sched.awake(x, S.t));
-    if (others.length) { if (C.charter.witnessed) opts.witnessed = true; else if (!Village.privateNear(S.player.place)) return hold(S, I); }
+    const at = setting(S, C.id);
+    if (at.hold) return hold(S, I);
+    if (at.witnessed) opts.witnessed = true;
   }
   if (!Charter.allows(C.charter, kind, opts)) return { error: 'not in their charter', kind };
   const sev = culpritId === I.who ? D.severity({ severity: I.severity, deliberate: I.deliberate, how: I.how === 'confessed' ? 'confessed' : null, ownedAsked: I.ownedAsked }, history(S, C, I)) : 0;
   const w = D.weight(kind, opts), f = D.fit(w, sev), result = { kind, weight: w, severity: sev, verdict: f.verdict, word: false, heldBack: false };
+  // Played on the spanking screen (js/correction.js's result): its weight is how it went; their word, if they called it there; and, if they
+  // held it back, whether you stopped (within three more) or carried on past it, which is too harsh.
+  if (dec.played) {
+    const P = dec.played;
+    if (P.outcome === 'word') return Object.assign(result, wordCalled(S, C, I), { word: true });
+    result.weight = D.weight('spanking', { result: P, witnessed: opts.witnessed });
+    const g = D.fit(result.weight, sev); f.verdict = result.verdict = g.verdict; f.diff = g.diff;
+    apply(C, { stats: { res: r3(2 * (P.resentment || 0)) }, rel: { compliance: r3(0.5 * (P.compliance || 0)) } }, 'correction');
+    if (P.heldBack) {
+      result.heldBack = true;
+      if (P.heldBack.hits <= 3) { result.stopped = true; apply(C, { rel: { trust: 0.04 } }); note(S, 'heldBack', C.id, `${Cast.get(C.id).called} held back their word, and you stopped.`); }
+      else { apply(C, D.effects('harsh', sev, Math.max(f.diff, 1.5)), 'harsh'); f.verdict = result.verdict = 'harsh'; result.applied = true; note(S, 'heldBack', C.id, `${Cast.get(C.id).called} held back their word, and it went on past it.`); }
+    }
+  }
   // Their stop word: called when it's too much, and costly (birchwood). With one call left, they may hold back instead, and it shows.
-  if (kind === 'spanking' || kind === 'corner') {
+  else if (kind === 'spanking' || kind === 'corner') {
     const tooMuch = f.diff > 1.0 || (C.stats.res >= 6 && C.stats.val <= 2);
     if (tooMuch) {
-      const last = C.charter.calls === Charter.callsToLeave(C.stats) - 1;
-      const holdBack = last && rng.chance(clamp(0.35 + 0.08 * (C.stats.wil - 1) + 0.3 * C.rel.feelings, 0, 0.9));
+      const holdBack = holdsBack(S, C, rng);
       if (holdBack) {
         result.heldBack = true;
         if (dec.noticeHoldingBack) { result.stopped = true; apply(C, { rel: { trust: 0.04 } }); }
         else { apply(C, D.effects('harsh', sev, Math.max(f.diff, 1.5)), 'harsh'); f.verdict = result.verdict = 'harsh'; result.applied = true; }
-      } else if (rng.chance(clamp(0.25 + 0.4 * (f.diff - 1), 0.2, 0.9))) {
-        result.word = true; C.charter.calls++;
-        apply(C, { stats: Charter.WORD_COST }, 'word');
-        Memory.add(C.memory, S.t * 60e3, 'word', { inc: I.id }, 0.9);
-        note(S, 'word', C.id, `${Cast.get(C.id).called} says their word (“${C.charter.word}”). Everything stops.`);
-        // (stopped: it never happened, so it isn't a consequence to build on, and the matter stays open for another way)
-        I.status = 'known'; I.stopped = (I.stopped || 0) + 1;
-        if (C.charter.calls >= Charter.callsToLeave(C.stats)) leave(S, C, 'word');
-        return result;
-      }
+      } else if (rng.chance(clamp(0.25 + 0.4 * (f.diff - 1), 0.2, 0.9))) return Object.assign(result, wordCalled(S, C, I), { word: true });
     }
   }
   if (!result.stopped && !result.applied) apply(C, D.effects(f.verdict, sev, f.diff), f.verdict === 'harsh' ? 'harsh' : 'consequence');
@@ -339,13 +344,48 @@ function finish(S, rng, I, dec) {
     const X = { id: S.nextId++, t: S.t, kind: 'refused', who: C.id, place: S.player.place, harmed: null, severity: 1.5, deliberate: true, evidence: null, witnesses: [], status: 'known', how: 'act', culpritKnown: true, night: false };
     S.incidents.push(X); note(S, 'refused', C.id, `${Cast.get(C.id).called} won’t take it.`, { inc: X.id });
   }
-  if (dec.aftercare && kind !== 'warning') apply(C, D.aftercare(w, C.rel), 'aftercare');
+  if (dec.aftercare && kind !== 'warning') apply(C, D.aftercare(result.weight, C.rel), 'aftercare');
   // (the wrong one held to account: the one who did it got away with it, and knows)
   if (culpritId !== I.who && truth && truth.status === 'here') apply(truth, { stats: { wil: 0.15, com: -0.05 } }, 'gotAway');
   Memory.add(C.memory, S.t * 60e3, 'consequence', { kind, verdict: f.verdict, inc: I.id }, 0.6);
-  I.status = 'dealt'; I.dealtAt = S.t; I.consequence = { kind, weight: w }; I.verdict = f.verdict; I.blamed = culpritId;
+  I.status = 'dealt'; I.dealtAt = S.t; I.consequence = { kind, weight: result.weight }; I.verdict = f.verdict; I.blamed = culpritId;
   note(S, 'judged', C.id, `${Cast.get(C.id).called}: ${Charter.LABELS[kind].toLowerCase()}${opts.witnessed ? ', witnessed' : ''} (${f.verdict}).`, { inc: I.id });
   return result;
+}
+// Where it'd be dealt with in situ, where you are: { hold } if they won't have witnesses and there's nowhere private near; { witnessed } if
+// others are there and their charter accepts it; else private (you are never a witness).
+function setting(S, id) {
+  const C = S.residents[id];
+  const others = here(S).filter(x => x.id !== id && Sched.where(x, S.t).place === S.player.place && Sched.awake(x, S.t)).map(x => x.id);
+  if (!others.length) return { witnessed: false, others };
+  if (C.charter.witnessed) return { witnessed: true, others };
+  const p = Village.privateNear(S.player.place);
+  return p ? { witnessed: false, private: p, others } : { hold: true, others };
+}
+// With one call left, they may hold back their word instead of calling it.
+const holdsBack = (S, C, rng) => C.charter.calls === Charter.callsToLeave(C.stats) - 1 && rng.chance(clamp(0.35 + 0.08 * (C.stats.wil - 1) + 0.3 * C.rel.feelings, 0, 0.9));
+function wouldHoldBack(S, id) { const rng = Rng.create(1); rng.state = S.rng; const C = S.residents[id]; const y = !!C && holdsBack(S, C, rng); S.rng = rng.state; return y; }
+// Their word, called: birchwood's costs, the call counted, and on the last call they leave. The matter stays open: it never happened.
+function wordCalled(S, C, I) {
+  C.charter.calls++;
+  apply(C, { stats: Charter.WORD_COST }, 'word');
+  Memory.add(C.memory, S.t * 60e3, 'word', { inc: I.id }, 0.9);
+  note(S, 'word', C.id, `${Cast.get(C.id).called} says their word (“${C.charter.word}”). Everything stops.`);
+  I.status = 'known'; I.stopped = (I.stopped || 0) + 1;
+  const left = C.charter.calls >= Charter.callsToLeave(C.stats);
+  if (left) leave(S, C, 'word');
+  return { left, calls: C.charter.calls };
+}
+// Aftercare, once, after a consequence: holding them, talking it through, or the cream.
+function aftercare(S, id, how) {
+  const R = S.residents[id]; if (!R || R.status !== 'here') return null;
+  const last = S.incidents.filter(x => x.blamed === id && x.status === 'dealt').pop();
+  const w = last && last.consequence ? last.consequence.weight : 1;
+  apply(R, D.aftercare(w, R.rel), 'aftercare');
+  if (how === 'talk') bump(R, 'att', 0.1, 'aftercare');
+  if (how === 'cream') bump(R, 'val', 0.05, 'aftercare');
+  R.lastVisit = S.t;
+  return true;
 }
 function hold(S, I) {
   I.status = 'held';
@@ -416,7 +456,7 @@ function summary(S) {
     left: all.filter(R => R.status === 'left').map(R => ({ id: R.id, why: R.leftWhy })), coins: S.ledger.coins, letters: S.letters.length, pool: S.pool.length };
 }
 
-const api = { V, T, STEP, happen: (S, R, kind, place) => { const rng = Rng.create(1); rng.state = S.rng; const I = happen(S, rng, R, kind, place); S.rng = rng.state; return I; }, create, arrive, advance, here, move, known, investigate, judge, overturn, visit, talk, grant, accept, decline, repair, summary, idealMet, bump, apply };
+const api = { V, T, STEP, setting, wouldHoldBack, aftercare, happen: (S, R, kind, place) => { const rng = Rng.create(1); rng.state = S.rng; const I = happen(S, rng, R, kind, place); S.rng = rng.state; return I; }, create, arrive, advance, here, move, known, investigate, judge, overturn, visit, talk, grant, accept, decline, repair, summary, idealMet, bump, apply };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.World = api;
 })(typeof window !== 'undefined' ? window : globalThis);
