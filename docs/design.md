@@ -36,7 +36,7 @@ These were settled on 22 December 2026, before any code.
 | Your day beyond the residents | Village upkeep: homes, jobs, repairs and an income from the residents’ trades. No farming |
 | How the village fills | It grows: a few residents at the start, then others write asking to come, you interview them and draw up a charter together |
 | Cast mix | Your choice at a new game: women only, men only, or all. The pool is balanced so that each choice works |
-| Ending | Both: residents can grow past their flaws and move on, inside a village that never ends |
+| Ending | None. Residents never move on: once their arc completes they settle into occasional slips and a slow drift from ideal, in a village that never ends |
 | Code | A clean repo, with subbi modules ported one at a time as each is needed |
 | First deliverable | This design brief, reviewed before any code |
 
@@ -47,7 +47,7 @@ subbi is the base: Heedwell starts as a fork of its engine and look, and the oth
 | Source | What Heedwell takes | How |
 | --- | --- | --- |
 | [subbi](https://github.com/asonichero/subbi) | Pixel renderer (`js/ui/pix.js`), font, PWA shell (`sw.js`, manifest), save/export/import, seeded RNG, house rules (`rules.js`), the four ways of catching, memory and recall (`memory.js`), terms and limits (`sub.js`), aftercare and talking it through (`talk.js`, `lines.js`), the discipline and fit engine (`discipline.js`), the spanking (`correction.js`, `pain.js`, `ui/spank.js`, `ui/scene.js`), corner time, lines, marks and cream, feelings and trust, the balance harness | Ported. `world.js` goes from one sub in one room to many residents in a village |
-| [birchwood](https://github.com/asonichero/birchwood) | The six stats: Wilfulness, Attention, Resentment, Satisfaction, Valued, Composure; each character’s quirks in how stats move; moving-on thresholds; the stop word’s costs and leaving after repeated calls; chores with difficulty and paired chores | Data and rules, rewritten for 2D. Its three.js scene is not used |
+| [birchwood](https://github.com/asonichero/birchwood) | The six stats: Wilfulness, Attention, Resentment, Satisfaction, Valued, Composure; each character’s quirks in how stats move; moving-on thresholds (used as each resident’s ideal stats); the stop word’s costs and leaving after repeated calls; chores with difficulty and paired chores | Data and rules, rewritten for 2D. Its three.js scene is not used |
 | [fenwick](https://github.com/asonichero/fenwick) | The cast: names, ages, roles, histories, core flaws, how each resists, temperaments (`js/cast.js`, `docs/gdd.md`) | Data, with backstories rewritten for Heedwell (see Residents) |
 | [redlessons](https://github.com/asonichero/redlessons) | Village size and layout (one street, the green, inn, bakery, forge, mill, cottages, pinfold); villagers’ daily schedules worked out from day and time; the seven-day week; curfew and the bell; errands with a grace period; the rhyme cast (Bo Peep, Georgie, Tom, Wee Willie Winkie, Lucy Locket, Kitty Fisher) | Layout redrawn as a top-down tile map; schedules and calendar ported as logic |
 
@@ -142,8 +142,9 @@ The count is not shown on screen, but residents talk about it (“I’ve used it
 **Leaving at any time.** Apart from the stop word, a resident leaves:
 
 - after a serious talk you dismiss (subbi: feelings under 15% for two days, or a run of unfairness on probation);
-- when they ask to go and you don’t change their mind, usually from high Resentment or low Satisfaction;
-- by moving on, grown past their flaw (see Growth).
+- when they ask to go and you don’t change their mind, usually from high Resentment or low Satisfaction.
+
+Nobody leaves for having grown: residents never move on (see Growth and settling).
 
 A resident who leaves packs up, says goodbye (or doesn’t), and walks out through the east gate. Their house stands empty, and the others react (relief, grief, blame).
 
@@ -241,21 +242,19 @@ The pairings are chosen so a flaw meets its temptation: Marigold at the forge is
 
 Upkeep is deliberately lighter than Stardew Valley’s farming. It gives you reasons to walk the village and meet people, rather than competing with them for your time.
 
-## Growth and moving on
+## Growth and settling
 
-Each resident has a growth arc that can be completed, inside a village that never ends.
+Residents never move on. Each has a growth arc that can be completed, and once it is, they settle: their flaw slips through now and then, and still needs holding to account.
 
-**Growth** is fenwick’s track (tested, turning, ready) driven by birchwood’s moving-on thresholds: Wilfulness low, Composure and Valued high, Resentment low, Satisfaction steady, held for a stretch of weeks. Each character has its own thresholds and traps (birchwood’s Rapunzel looks nearly done while her Resentment is hidden). Growth shows in the world: the incidents their flaw produces come less often and smaller, and they start doing the right thing unprompted. They can slip back, too.
+**Growth** is fenwick’s track (tested, turning, settled) measured against birchwood’s ideal stats: Wilfulness low, Composure and Valued high, Resentment low, Satisfaction steady, held for a stretch of weeks. Each character has their own ideal and traps (birchwood’s Rapunzel looks nearly there while her Resentment is hidden). Growth shows in the world: the incidents their flaw produces come less often and smaller, and they start doing the right thing unprompted.
 
-**Ready to move on.** A resident who reaches *ready* comes to you and says so. There are three outcomes:
+**Settled.** When a resident’s arc completes, or they reach their ideal stats, there is a short scene where they say what has changed. From then on they keep a pattern of occasional slips, rarer and smaller than before but never gone. They still need discipline when they slip, and they expect it.
 
-- **Move on**: they leave Heedwell grown, with a farewell (the best outcome for them);
-- **Stay free**: they stay in their house and job, but their charter is retired. They keep living alongside the rest, and can be made a delegate;
-- **Not yet**: you ask them to stay under charter. Fair if they aren’t truly ready, but costly if they are (Resentment, Satisfaction).
+**The slow decline.** A settled resident drifts slowly away from ideal: Wilfulness creeps up, and Composure and Valued wear down, a little each week. Fair, consistent discipline and attention hold the drift back. Neglect or leniency speeds it, and a resident who drifts far enough falls back from settled to turning, with their flaw showing as it did before. The point is that the village is never finished: keeping someone well is ongoing work.
 
-**The endless village.** As people move on or leave, houses empty and letters arrive from the remaining pool. When the pool runs out, the village carries on with those who stayed free. The seasons, the fair and the incidents keep coming.
+**The endless village.** Houses empty only when someone leaves (by the stop word, a dismissed serious talk, or asking to go). Letters then arrive from whoever is left in the pool. The seasons, the fair and the incidents keep coming.
 
-**The record.** A page in your study keeps each resident’s story: when they came, how often their flaw caught them, the stop-word calls, and how they left. Heedwell is judged on how many grew, how many left unhappy, and why.
+**The record.** A page in your study keeps each resident’s story: when they came, when they settled, how often their flaw caught them, the stop-word calls, and anyone who left and why. Heedwell is judged on how many are settled and holding, and how many left unhappy.
 
 ## Look, tech and milestones
 
@@ -277,7 +276,7 @@ The pieces that are new are the tile map and movement, multi-resident `world.js`
 2. **The engine, headless**: a clean repo with subbi’s modules ported one at a time (rng, save, pain, correction, discipline, memory, lines), and a new village world with stats, charters, schedules, the week, incidents, catching, judging, consequences and delegates. Tested, with the balance harness showing that fair play keeps residents and unfair play loses them.
 3. **The vertical slice**: the PWA shell, the village map you can walk, your manor, three residents with routines and jobs, one full incident loop from flaw to aftercare, the spanking screen, and saving.
 4. **The full cast and upkeep**: the whole pool, arrivals and interviews, homes and jobs, the ledger and repairs.
-5. **Growth and seasons**: moving on, staying free, the record, the fair, and seasonal events.
+5. **Growth and seasons**: settling, the slow decline, the record, the fair, and seasonal events.
 
 ## Open questions
 
