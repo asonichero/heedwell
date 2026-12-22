@@ -87,7 +87,7 @@ Each resident is a fenwick character sheet (name, age, tale, core flaw, how they
 
 **Routines** follow redlessons: where each resident is follows from the day and the time, the same every time it’s asked. They leave their doors, walk the lanes to work, the well, the green or the inn, and go home. Lay day and the seasons change the pattern. A flaw bends a routine: late to the forge, off into the wood, out after curfew.
 
-**The cast pool.** At a new game you choose women only, men only, or all. The pool is filtered by that, and the village draws from it as it grows. The first three are a fixed trio for each cast mix, chosen to show off the incident loop and fill core roles: Marigold Locke, Gretel Brandt and Jack Spriggs (mixed); Marigold Locke, Gretel Brandt and Philippa Beaumont (women only); Hans Kessler, Jack Spriggs and Florian Wells (men only).
+**The cast pool.** At a new game you choose women only, men only, or all. The pool is filtered by that, and the village draws from it as it grows. The first three are a fixed trio for each cast mix, chosen to show off the incident loop and fill core roles: Marigold Locke, Gretel Brandt and Hans Kessler (mixed); Gretel Brandt, Kitty Fisher and Philippa Beaumont (women only); Hans Kessler, Jack Spriggs and Florian Wells (men only).
 
 | Resident | Tale | Age | Core flaw |
 | --- | --- | --- | --- |
@@ -215,63 +215,56 @@ Your day beyond the residents is running Heedwell: who lives where, who works at
 
 ### Roles
 
-#### Option A: 12 trades, with main roles and support posts
+Heedwell has 24 roles, and each resident has one default role of their own. Ten roles are **key**: the village needs them filled. Where a key role’s default resident is of the gender a single-gender game leaves out, a named **stand-in** of the other gender takes it. So a women-only or men-only game of 12 fills all ten key roles, and the two residents left over take extra roles.
 
-Heedwell has 12 trades, and each has a **main role** and a **support post**. Every main role has one woman and one man as its default, so a women-only or men-only game of 12 fills every main role. Every resident also has a support post in a different trade: if they arrive after their main role is taken, they take that post instead. In a mixed game of 24, the 12 main roles and 12 support posts hold everyone.
+The defaults are offered at the interview and usually taken, but you decide: you can place anyone anywhere, then or later, and moving someone is a conversation. A resident in their default role (or stand-in role) is most Satisfied, and less so anywhere else. Placing someone against their grain can keep them from temptation (Gretel kept away from the larder).
 
-The defaults are offered at the interview and usually taken, but you decide: you can place anyone anywhere, then or later, and moving someone is a conversation. A resident in their main role is most Satisfied, slightly less in their support post, and less again anywhere else. Placing someone against their grain can keep them from temptation (Gretel kept away from the larder).
-
-| Trade | Main role | Women’s default | Men’s default | Support post | Support from (woman / man) |
+| Role | Place | Key | Default resident | Single-gender stand-in | What tends to go wrong |
 | --- | --- | --- | --- | --- | --- |
-| Bakery | Baker | Gretel Brandt | Hansel Brandt | Counter and deliveries | Kitty Fisher / Simon Pye |
-| Inn | Innkeeper | Kitty Fisher | Florian Wells | Serving | Marigold Locke / Georgie Porter |
-| Forge | Smith | Marigold Locke | Hans Kessler | Striker | Eleanor Ashby / Tom Piper |
-| Mill | Miller | Belle Villeneuve | Colin Miller | Mill hand | Cicely Vane / Jack Spriggs |
-| Farm | Farmer | Adela Gosling | Jack Spriggs | Farmhand | Philippa Beaumont / Davey Blue |
-| Flock | Shepherd | Philippa Beaumont | Davey Blue | Hayward (pinfold and cows) | Rose Ridley / Nico Lorenzini |
-| Watch | Watchman | Cicely Vane | William Winkle | Night round | Belle Villeneuve / Robin Goodfellow |
-| Washhouse and well | Laundress or launderer | Eleanor Ashby | Georgie Porter | Water carrier | Lucy Locket / Florian Wells |
-| Gardens | Gardener (green, cottages, orchard) | Rapunzel Rampling | Tom Piper | Poultry and geese | Adela Gosling / Colin Miller |
-| The wood | Forager | Rose Ridley | Robin Goodfellow | Woodcutter | Rapunzel Rampling / Hans Kessler |
-| Workshop | Carpentry, sewing and repairs | Lucy Locket | Nico Lorenzini | Chandler | Eira Gwynne / William Winkle |
-| Manor | Housekeeper and steward | Eira Gwynne | Simon Pye | Cook | Gretel Brandt / Hansel Brandt |
+| Baker | Bakery | Yes | Gretel Brandt | Men: Hansel Brandt | Loaves squirrelled away, then denied |
+| Bakery counter and deliveries | Bakery | Yes | Simon Pye | Women: Rose Ridley | Pies eaten on the round; orders muddled; dawdling on the way |
+| Innkeeper | Inn | Yes | Kitty Fisher | Men: Florian Wells | Guests’ lost property kept; the work left to others |
+| Serving at the inn | Inn | Yes | Cicely Vane | Men: Georgie Porter | Guests’ finery borrowed; liberties taken with guests; blame shifted |
+| Smith | Forge | Yes | Hans Kessler | Women: Eleanor (Cinders) Ashby | Reckless at the hearth; or, for Cinders, overwork and burns |
+| Smith’s striker | Forge |  | Tom Piper |  | Iron and tools taken on a dare |
+| Miller | Mill | Yes | Colin Miller | Women: Belle Villeneuve | The apprentice’s work passed off as his own; or, for Belle, the store’s lock picked |
+| Miller’s apprentice | Mill |  | Georgie Porter |  | Off from the mill to the green; trouble with the residents he courts |
+| Farmer | Farm | Yes | Jack Spriggs | Women: Adela Gosling | Farm stock sold to the carrier; or, for Adela, put upon and saying nothing |
+| Farmhand | Farm |  | Hansel Brandt |  | Off wherever there’s food and comfort |
+| Shepherd | The flock and pinfold | Yes | Philippa (Peep) Beaumont | Men: Davey Blue | Strays; gates left open |
+| Cowherd and hayward | Meadow and pinfold |  | Davey Blue |  | Asleep under the haystack; the cows in the corn |
+| Watchman | Curfew bell and night round | Yes | William Winkle | Women: Lucy Locket | Oversteps and pries; or, for Lucy, the lantern lost and the blame argued |
+| Water and well | Well and pond |  | Florian Wells |  | Leaves the hauling to whoever he can talk into it |
+| Washhouse | Washhouse by the stream |  | Eleanor Ashby |  | Takes on everyone’s washing, falls behind, and is out after curfew to catch up |
+| Poultry and geese | Behind the farm |  | Adela Gosling |  | Bullied into others’ work and says nothing |
+| Gardener | Green, cottages, orchard | Yes | Rapunzel Rampling | Men: Robin (Puck) Goodfellow | Climbing, wandering off, the gate left open |
+| Forager | The wood |  | Rose Ridley |  | In the wood after dusk; off the path |
+| Seamstress | Her cottage |  | Lucy Locket |  | Work mislaid and quarrelled over |
+| Chandler | Chandlery |  | Robin (Puck) Goodfellow |  | Candles pocketed; leaping the candlestick near the straw |
+| Carpenter and repairs | Workshop |  | Nico Lorenzini |  | Truant from jobs; lies about where he’s been |
+| Manor housekeeper | Your manor |  | Marigold Locke |  | Your things used without asking |
+| Manor bookkeeper | Your study |  | Belle Villeneuve |  | Reads what she shouldn’t |
+| Manor cook | Your kitchen |  | Eira (Snow) Gwynne |  | Peddlers let in at the back door |
 
-The pairings are chosen so a flaw meets its temptation: Marigold at the forge is fenwick’s smith’s daughter, Florian keeps the inn and expects to be waited on, Puck walks the night round, and Willie Winkie makes the candles.
+**Single-gender runs** fill the key roles like this, leaving two residents for extras:
 
-**While the village grows**, an empty main role has a cost you feel: no baker means bread from the carrier at a cost to the ledger, no Watchman means you ring the bell yourself, no water carrier means everyone hauls their own, and no shepherd means beasts in the gardens. An empty support post just means the trade earns less and its main holder tires faster.
+| Key role | Women-only | Men-only |
+| --- | --- | --- |
+| Baker | Gretel | Hansel |
+| Counter and deliveries | Rose | Simon |
+| Innkeeper | Kitty | Florian |
+| Server | Cicely | Georgie |
+| Miller | Belle | Colin |
+| Smith | Eleanor | Hans |
+| Gardener | Rapunzel | Puck |
+| Shepherd | Philippa | Davey |
+| Watchman | Lucy | William |
+| Farmer | Adela | Jack |
+| Left for extras | Marigold, Eira | Tom, Nico |
 
-**When two arrive for one role** in a mixed game, whoever came first holds it. If two latecomers share a support post, you choose who takes it, and the other gets a role you pick.
+**While the village grows**, an empty key role has a cost you feel: no baker means bread from the carrier at a cost to the ledger, no Watchman means you ring the bell yourself, no shepherd means beasts in the gardens, no farmer means less food and income. An empty extra role closes, with a mild cost (hauling your own water, slower repairs).
 
-#### Option B: 24 separate roles, one per resident
-
-Each resident has one default role of their own, and 9 roles are core. In a single-gender game of 12, about half the roles stay empty unless residents take two.
-
-| Role | Place | Core | Default resident | What tends to go wrong |
-| --- | --- | --- | --- | --- |
-| Baker | Bakery | Yes | Gretel Brandt | Loaves squirrelled away, then denied |
-| Bakery counter and deliveries | Bakery |  | Simon Pye | Pies eaten on the round; orders muddled |
-| Innkeeper | Inn | Yes | Kitty Fisher | Guests’ lost property kept |
-| Serving at the inn | Inn |  | Cicely Vane | Guests’ finery borrowed; blame shifted |
-| Smith | Forge | Yes | Hans Kessler | Reckless at the hearth; ignores the danger to others |
-| Smith’s striker | Forge |  | Tom Piper | Iron and tools taken on a dare |
-| Miller | Mill | Yes | Colin Miller | The apprentice’s work passed off as his own |
-| Miller’s apprentice | Mill |  | Georgie Porter | Off from the mill to the green; trouble with the residents he courts |
-| Farmhand | Farm | Yes | Jack Spriggs | Farm stock sold to the carrier |
-| Farmhand | Farm |  | Hansel Brandt | Off wherever there’s food and comfort |
-| Shepherd | The flock and pinfold | Yes | Philippa (Peep) Beaumont | Strays; gates left open |
-| Cowherd and hayward | Meadow and pinfold | Yes | Davey Blue | Asleep under the haystack; the cows in the corn |
-| Watchman | Curfew bell and night round | Yes | William Winkle | Oversteps; pries; reports too much, or too little |
-| Water and well | Well and pond | Yes | Florian Wells | Leaves the hauling to whoever he can talk into it |
-| Washhouse | Washhouse by the stream |  | Eleanor Ashby | Takes on everyone’s washing, falls behind, and is out after curfew to catch up |
-| Poultry and geese | Behind the farm |  | Adela Gosling | Bullied into others’ work and says nothing |
-| Gardens and orchard | Green, cottages, orchard |  | Rapunzel Rampling | Climbing, wandering off, the gate left open |
-| Forager | The wood |  | Rose Ridley | In the wood after dusk; off the path |
-| Seamstress | Her cottage |  | Lucy Locket | Work mislaid and quarrelled over |
-| Chandler | Chandlery |  | Robin (Puck) Goodfellow | Candles pocketed; leaping the candlestick near the straw |
-| Carpenter and repairs | Workshop |  | Nico Lorenzini | Truant from jobs; lies about where he’s been. Does the village’s repairs |
-| Manor housekeeper | Your manor |  | Marigold Locke | Your things used without asking |
-| Manor bookkeeper | Your study |  | Belle Villeneuve | Reads what she shouldn’t; locks picked |
-| Manor cook | Your kitchen |  | Eira (Snow) Gwynne | Peddlers let in at the back door |
+**When a stand-in arrives in a mixed game**, they take their own default role: stand-ins apply only when the default resident can’t come.
 
 Upkeep is deliberately lighter than Stardew Valley’s farming. It gives you reasons to walk the village and meet people, rather than competing with them for your time.
 
