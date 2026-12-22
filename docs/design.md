@@ -10,7 +10,7 @@ The residents are fairytale and nursery-rhyme protagonists who never lived throu
 
 Ground rules, which nothing in the game overrides:
 
-- **Adults only.** Every resident is 18 or over and looks and acts it. The art keeps subbi’s adult proportions (about 3½ heads, with a jaw, never chibi). A save or import holding anyone under 18 is refused, as in subbi.
+- **Adults only.** Every resident is between 18 and 25 and looks and acts it. The art keeps subbi’s adult proportions (about 3½ heads, with a jaw, never chibi). A save or import holding anyone under 18 is refused, as in subbi.
 - **Consent is the charter.** Nothing happens to a resident that their charter doesn’t allow. Adding to a charter means asking, and they can say not yet.
 - **The stop word always works.** Saying it stops any consequence at once, and nothing can override it.
 - **Leaving is real.** A resident who leaves is gone for good, and their house stands empty.
@@ -93,32 +93,32 @@ Each resident is a fenwick character sheet (name, age, tale, core flaw, how they
 | --- | --- | --- | --- |
 | Marigold (Goldie) Locke | Goldilocks | 18 | Carelessness, daydreaming, using others’ property without asking |
 | Rose (Red) Ridley | Little Red Riding Hood | 19 | Naivety, distraction, ignoring warnings |
-| Belle Beaumont | Beauty and the Beast | 20 | Obstinacy, intellectual pride, testing forbidden boundaries |
+| Belle Villeneuve | Beauty and the Beast | 20 | Obstinacy, intellectual pride, testing forbidden boundaries |
 | Eleanor (Cinders) Ashby | Cinderella | 20 | Self-neglect, letting herself be exploited, sneaking out at night |
 | Gretel Brandt | Hansel and Gretel | 19 | Distrust born of scarcity, lying by reflex, hoarding food |
 | Rapunzel Rampling | Rapunzel | 20 | Ignorance of the world, wandering into danger out of wonder |
-| Snow Blanchard | Snow White | 18 | Gullibility, can’t turn away a stranger |
+| Eira (Snow) Gwynne | Snow White | 18 | Gullibility, can’t turn away a stranger |
 | Cicely Vane | The Goose Girl (the false bride) | 20 | Deceit, out of envy |
 | Adela Gosling | The Goose Girl (the true bride) | 19 | Meekness: keeps her word even against herself |
-| Bo Peep | Little Bo Peep | 18 | Loses track of what she’s responsible for, and trusts it’ll come home by itself |
+| Philippa (Peep, Bo) Beaumont | Little Bo Peep | 18 | Loses track of what she’s responsible for, and trusts it’ll come home by itself |
 | Lucy Locket | Lucy Locket | 20 | Careless with what’s hers, then quarrels over who has it |
 | Kitty Fisher | Lucy Locket | 24 | Keeps what she finds: finders keepers |
-| Jack Spriggs | Jack and the Beanstalk | 28 | It always worked out: reckless, takes what isn’t his |
-| Hans Kessler | The boy who never learned to shiver | 27 | Fearless to the point of foolishness, unmoved by consequence |
+| Jack Spriggs | Jack and the Beanstalk | 25 | It always worked out: reckless, takes what isn’t his |
+| Hans Kessler | The boy who never learned to shiver | 24 | Fearless to the point of foolishness, unmoved by consequence |
 | Hansel Brandt *(draft)* | Hansel and Gretel | 21 | Greed and a sweet tooth: follows wherever comfort is offered, and trusts it too easily |
 | Georgie Porter | Georgie Porgie | 19 | Kisses and runs: takes liberties, then flees what follows |
 | Tom Piper *(draft)* | Tom, the Piper’s Son (from redlessons’ Tom Ferrier) | 20 | Dares and showing off: steals or breaks things for the thrill of it, then runs when caught |
 | Robin (Puck) Goodfellow *(draft)* | Little Jack Horner and Jack Be Nimble | 24 | Helps himself and congratulates himself for it (“what a good boy am I”), and shows off recklessly near fire and danger |
 | Florian Wells *(draft)* | The Frog Prince | 25 | Entitlement: expects favours and promises kept for him, but keeps none himself |
-| Davey Blue *(draft)* | Little Boy Blue | 20 | Sleeps on duty: the sheep in the meadow, the cows in the corn. Heedwell’s second shepherd, alongside Bo Peep |
+| Davey Blue *(draft)* | Little Boy Blue | 20 | Sleeps on duty: the sheep in the meadow, the cows in the corn. Heedwell’s second shepherd, alongside Peep |
 | Colin Miller *(draft)* | Puss in Boots (the miller’s son, “Marquis of Carabas”) | 22 | Lets others scheme and lie on his behalf, and takes credit he hasn’t earned |
 | Simon Pye *(draft)* | Simple Simon, broadened from the chapbook *Simple Simon’s Misfortunes* | 22 | Blunders: takes instructions literally, gets them wrong, and wants things without paying for them |
 | Nico Lorenzini *(draft)* | A Pinocchio figure (no wooden origin; surname from Collodi’s real name) | 21 | Lies, truancy, and being easily led astray by bad company |
-| William Winkle *(draft)* | Wee Willie Winkie | 42 | Officious: oversteps his authority as the Watchman and pries into others’ business. A natural delegate for curfew, and a test of delegates |
+| William Winkle *(draft)* | Wee Willie Winkie | 23 | Officious: oversteps his authority as the Watchman and pries into others’ business. A natural delegate for curfew, and a test of delegates |
 
-The pool holds 12 women and 12 men, so a women-only, men-only or mixed game each has a full village to draw from. Both single-sex games have a shepherd (Bo Peep or Davey Blue), and a mixed game has both. Rows marked *draft* are proposals for review. All surnames are proposals too: each one hints at its tale without naming it.
+The pool holds 12 women and 12 men, so a women-only, men-only or mixed game each has a full village to draw from. Both single-sex games have a shepherd (Peep or Davey Blue), and a mixed game has both. Rows marked *draft* are proposals for review. All surnames are proposals too: each one hints at its tale without naming it.
 
-**Backstories.** Fenwick’s histories are kept but moved to Heedwell: each resident’s story stopped before its lesson, and they wrote asking to come. The one family tie inside the pool, Gretel and Hansel, is kept. Georgie and William are not related. Ties outside it (Goldie’s father the smith, Rose’s mother) are dropped or rewritten. Redlessons’ “eighteen and young for it” framing of Bo Peep is dropped: she is a grown woman.
+**Backstories.** Fenwick’s histories are kept but moved to Heedwell: each resident’s story stopped before its lesson, and they wrote asking to come. The one family tie inside the pool, Gretel and Hansel, is kept. Georgie and William are not related. Ties outside it (Goldie’s father the smith, Rose’s mother) are dropped or rewritten. Redlessons’ “eighteen and young for it” framing of Bo Peep is dropped: Philippa is a grown woman.
 
 ## Charters
 
@@ -156,12 +156,12 @@ The core loop: a flaw produces an incident in the world, you find out, you hear 
 | Flaw | Example incidents |
 | --- | --- |
 | Goldie’s carelessness with others’ things | Lets herself into a cottage while its owner is at work, eats the bread, breaks a chair |
-| Rose’s ignoring warnings | Still in the wood at dusk; takes the short cut across Bo Peep’s field and leaves the gate open |
+| Rose’s ignoring warnings | Still in the wood at dusk; takes the short cut across Peep’s field and leaves the gate open |
 | Belle’s testing forbidden boundaries | Reads the letters in your study; picks the lock on the mill’s store |
 | Eleanor’s sneaking out | Out after curfew to the inn; does Cicely’s chores for her and falls behind on her own |
 | Gretel’s hoarding and lying | Bread goes missing from the bakery; denies it, and crumbs are found under her bed |
 | Rapunzel’s wandering from wonder | Climbs the mill wheel; follows the carrier’s cart out of the east gate |
-| Snow White’s gullibility | Lets a peddler into someone’s house; buys “medicine” with the inn’s takings |
+| Snow’s gullibility | Lets a peddler into someone’s house; buys “medicine” with the inn’s takings |
 | Cicely’s envious deceit | Wears Adela’s good dress to the fair and blames the stain on her |
 | Jack’s taking what isn’t his | Sells the forge’s spare iron to the carrier |
 | Georgie’s kiss and run | Kisses a resident in front of everyone without asking, then runs off down the mill lane, leaving them upset |
@@ -207,7 +207,7 @@ Spankings happen in private, in your study or in their own home. Over the arm us
 Your day beyond the residents is running Heedwell: who lives where, who works at what, and keeping the place standing. There is no farming.
 
 - **Homes.** You decide who lives where, alone or shared. Housemates affect each other: a tidy one is worn down by a careless one, and sharers may cover for each other or tell on each other. Moving someone is a conversation, not a click.
-- **Jobs.** Each trade (the inn, the bakery, the forge, the mill, the farm, the flock, the Watch) needs residents to run it. You assign them, considering skill, flaw and who they’d work beside. A job done badly is a source of incidents (Gretel at the bakery, Snow White on the inn’s door).
+- **Jobs.** Each trade (the inn, the bakery, the forge, the mill, the farm, the flock, the Watch) needs residents to run it. You assign them, considering skill, flaw and who they’d work beside. A job done badly is a source of incidents (Gretel at the bakery, Snow at the manor’s back door).
 - **Income.** Each trade earns for the village by how well it’s run that week, paid into your ledger on Lay day. Wages go to residents, who spend them on things they want (which reveals their likes, as in subbi).
 - **Spending.** Repairs to derelict cottages (which let new residents come), fixing what incidents broke, improvements (a new bench on the green, the inn’s upstairs rooms), and implements, which arrive the next day, as in subbi’s economy plan.
 - **The ledger** in your study shows the week’s takings, wages and repairs owed.
@@ -230,7 +230,7 @@ There are 24 roles, one for each resident in the pool. The **core** roles keep t
 | Miller’s apprentice | Mill |  | Georgie Porter | Off from the mill to the green; trouble with the residents he courts |
 | Farmhand | Farm | Yes | Jack Spriggs | Farm stock sold to the carrier |
 | Farmhand | Farm |  | Hansel Brandt | Off wherever there’s food and comfort |
-| Shepherd | The flock and pinfold | Yes | Bo Peep | Strays; gates left open |
+| Shepherd | The flock and pinfold | Yes | Philippa (Peep) Beaumont | Strays; gates left open |
 | Cowherd and hayward | Meadow and pinfold | Yes | Davey Blue | Asleep under the haystack; the cows in the corn |
 | Watchman | Curfew bell and night round | Yes | William Winkle | Oversteps; pries; reports too much, or too little |
 | Water and well | Well and pond | Yes | Florian Wells | Leaves the hauling to whoever he can talk into it |
@@ -242,8 +242,8 @@ There are 24 roles, one for each resident in the pool. The **core** roles keep t
 | Chandler | Chandlery |  | Robin (Puck) Goodfellow | Candles pocketed; leaping the candlestick near the straw |
 | Carpenter and repairs | Workshop |  | Nico Lorenzini | Truant from jobs; lies about where he’s been. Does the village’s repairs |
 | Manor housekeeper | Your manor |  | Marigold Locke | Your things used without asking |
-| Manor bookkeeper | Your study |  | Belle Beaumont | Reads what she shouldn’t; locks picked |
-| Manor cook | Your kitchen |  | Snow Blanchard | Peddlers let in at the back door |
+| Manor bookkeeper | Your study |  | Belle Villeneuve | Reads what she shouldn’t; locks picked |
+| Manor cook | Your kitchen |  | Eira (Snow) Gwynne | Peddlers let in at the back door |
 
 **Empty core roles.** No baker means bread from the carrier at a cost to the ledger. No Watchman means you ring the bell yourself at half past nine. No water carrier means everyone hauls their own, which drains rest. No shepherd or cowherd means beasts straying into gardens.
 
