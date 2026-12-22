@@ -1,4 +1,4 @@
-// Heedwell: the game. The village drawn (js/ui/map.js), you walking it, the residents going about their day on their routines (js/schedule.js)
+// Heedwell: the game. The village and the rooms behind its doors (js/ui/maps.js, in LPC tiles), you walking it, the residents going about their day on their routines (js/schedule.js)
 // with the clock at two game minutes a real second while you're out and about, and still while you talk or decide; what happens (js/world.js)
 // found out in the act, from what's left behind, by being told, or owned up to; talking to a resident (subbi's conversation box,
 // js/ui/dialogue.js): asking about it, judging it, a consequence there and then or held for the evening; a spanking on subbi's screen
@@ -9,7 +9,7 @@
 (function (root) {
 'use strict';
 const { Cast, Calendar: Cal, World, Save, Charter, Discipline: D, Incidents: Inc, Schedule: Sched, Village, Profile, Voice, Rng, Sub,
-  Pix, Avatar, Dialogue, Spank, VillageMap: M } = root;
+  Pix, Avatar, Dialogue, Spank, Tiles, Maps, LPC } = root;
 const $ = q => document.querySelector(q);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function btn(text, cls, fn) { const b = el('button', 'btn ' + (cls || ''), text); b.onclick = e => { e.stopPropagation(); fn(); }; return b; }
@@ -19,7 +19,7 @@ const YOU_LOOKS = {
   b: { skin: '#c89070', hair: '#6a3020', hairStyle: 'bob', eyes: '#3a5a3a', top: '#5a2a3a', bottoms: '#2a2a34', shoes: '#3a2a22', topStyle: 'long', bottomsStyle: 'trousers' },
   c: { skin: '#8a5a3a', hair: '#1a1210', hairStyle: 'long', eyes: '#2a1a10', top: '#2a4a5a', bottoms: '#3a3028', shoes: '#3a2a22', topStyle: 'long', bottomsStyle: 'skirt' },
 };
-const G = { S: null, k: 2, cam: { x: 0, y: 0 }, you: null, walkers: {}, acc: 0, busy: false, keys: {}, sprites: new Map(), map: null, last: 0, toastT: 0 };
+const G = { S: null, k: 2, cam: { x: 0, y: 0 }, you: null, walkers: {}, acc: 0, busy: false, keys: {}, sheets: {}, B: null, mapId: 'village', fade: 0, last: 0, toastT: 0 };
 
 // ── Scale: --u as subbi sets it (whole device pixels), the village at a whole-number scale ──
 function fit() {
@@ -27,20 +27,11 @@ function fit() {
   document.documentElement.style.setProperty('--u', u + 'px');
   const k = Math.round(u * dpr); document.documentElement.style.setProperty('--f', 10 * k / dpr + 'px'); document.documentElement.style.setProperty('--lh', 13 * k / dpr + 'px');
   const cv = $('#village canvas'); if (!cv) return;
-  // (at least 360 of the village's pixels across, and 260 down, at a whole scale)
-  G.k = Math.max(1, Math.floor(Math.min(innerWidth * dpr / 360, innerHeight * dpr / 260)));
+  // (about eleven tiles across and ten down at least, at a whole scale)
+  G.k = Math.max(1, Math.floor(Math.min(innerWidth * dpr / 352, innerHeight * dpr / 320)));
   cv.width = Math.ceil(innerWidth * dpr); cv.height = Math.ceil(innerHeight * dpr);
   G.dpr = dpr;
 }
-
-// ── Sprites ──
-function sprite(look, body, facing, flip, pose, frame) {
-  const key = JSON.stringify([look, body, facing, flip, pose, frame]);
-  let s = G.sprites.get(key);
-  if (!s) { const a = Avatar.draw(look, { body, facing, pose, frame, flip }); s = { cv: Pix.toCanvas(a.data, a.w, a.h), ax: a.ax, ay: a.ay }; G.sprites.set(key, s); }
-  return s;
-}
-const faceOf = dir => (dir === 'up' ? ['back', false] : dir === 'left' ? ['front', true] : ['front', false]);
 
 // ── Saving ──
 const save = () => { try { Save.store(G.S); } catch (e) { /* (storage full or off: carry on) */ } };
@@ -72,29 +63,89 @@ function start() {
   document.body.appendChild(wrap);
 }
 
-// ── The village ──
+// ── The village: tile maps (js/ui/maps.js), the room you're in, the people in it ──
+const TS = 32, place2map = { bakery: 'bakery', inn: 'inn', forge: 'forge', mill: 'mill', chandlery: 'chandlery', workshop: 'workshop', washhouse: 'washhouse', manor: 'manor', study: 'manor', farmhouse: 'farmhouse' };
+const map = id => G.B.maps[id || G.mapId];
+const cell = v => Math.floor(v / TS);
+function solidAt(m, x, y) {
+  // (your feet: a box 16 wide and 8 deep)
+  for (const [dx, dy] of [[-7, -3], [7, -3], [-7, 3], [7, 3]]) { const cx = cell(x + dx), cy = cell(y + dy); if (cx < 0 || cy < 0 || cx >= m.w || cy >= m.h || m.solid.get(cx, cy)) return true; }
+  return false;
+}
+// The place (js/village.js PLACES) you're at: the room's own, else the nearest spot in the village within a few steps.
+function placeOf(mapId, x, y) {
+  const m = map(mapId);
+  if (!m.outside) {
+    if (mapId.startsWith('cottage')) return 'cottages';
+    if (mapId === 'farmhouse') return 'farm';
+    if (mapId === 'manor') { const s = m.spots.study; return Math.hypot(cell(x) - s[0], cell(y) - s[1]) < 4 ? 'study' : 'manor'; }
+    return mapId;
+  }
+  let best = null, bd = 6;
+  for (const [p, s] of Object.entries(m.spots)) { if (!Village.PLACES[p]) continue; const d = Math.hypot(cell(x) - s[0], cell(y) - s[1]); if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+// A walk between two cells on one map: breadth first over open cells (doors count as open), as a list of cells.
+function path(m, from, to) {
+  const W = m.w, H = m.h, key = (x, y) => y * W + x, prev = new Int32Array(W * H).fill(-1), q = [key(from[0], from[1])];
+  const open = (x, y) => x >= 0 && y >= 0 && x < W && y < H && (!m.solid.get(x, y) || (x === to[0] && y === to[1]));
+  prev[q[0]] = q[0];
+  for (let i = 0; i < q.length; i++) {
+    const k = q[i], x = k % W, y = (k - x) / W;
+    if (x === to[0] && y === to[1]) break;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (open(nx, ny) && prev[key(nx, ny)] < 0) { prev[key(nx, ny)] = k; q.push(key(nx, ny)); } }
+  }
+  if (prev[key(to[0], to[1])] < 0) return [to];
+  const out = []; for (let k = key(to[0], to[1]); k !== key(from[0], from[1]); k = prev[k]) out.push([k % W, Math.floor(k / W)]);
+  return out.reverse();
+}
+// Legs of a walk from one map to another, by way of the village: out of the room by its door, across, in at the other door.
+function legs(fromMap, fromCell, toMap, toCell) {
+  const out = []; let m = fromMap, c = fromCell;
+  if (m !== toMap && m !== 'village') { const R = map(m); out.push({ map: m, cells: path(R, c, [R.exit.x, R.exit.y]) }); m = 'village'; c = [R.outsideDoor.x, R.outsideDoor.y + 1]; }
+  if (m !== toMap) { const R = map(toMap); out.push({ map: 'village', cells: path(map('village'), c, [R.outsideDoor.x, R.outsideDoor.y]) }); m = toMap; c = [R.exit.x, R.exit.y]; }
+  out.push({ map: m, cells: path(map(m), c, toCell), from: c });
+  return out;
+}
+
+// ── Sprites: each resident built from LPC parts (js/ui/lpc.js), once ──
+async function sheetsFor(id) {
+  if (G.sheets[id]) return G.sheets[id];
+  const c = id === 'you' ? { id: 'you', look: G.S.player.look, gender: G.S.player.body === 'm' ? 'm' : 'f' } : Cast.get(id);
+  const R = G.S.residents[id];
+  G.sheets[id] = await LPC.build(LPC.specOf(Object.assign({}, c, { role: R ? R.role : null })));
+  return G.sheets[id];
+}
+
 function begin(S) {
   G.S = S; S.player.look = S.player.look || YOU_LOOKS.a; S.player.body = S.player.body || 'f'; S.player.awake = true;
-  const d = M.doorOf(M.BUILDINGS[0]);
-  G.you = { x: S.player.x || d.x, y: S.player.y || d.y + 20, dir: 'down', frame: 0, moving: false, target: null, step: 0 };
   const v = el('div'); v.id = 'village'; const cv = el('canvas'); v.appendChild(cv); document.body.appendChild(v);
-  G.map = M.paint();
-  hud();
-  fit(); addEventListener('resize', fit);
-  addEventListener('keydown', e => { G.keys[e.key.toLowerCase()] = true; if ((e.key === 'e' || e.key === ' ') && !G.busy) { e.preventDefault(); const r = nearest(48); if (r) talk(r.id); } });
-  addEventListener('keyup', e => { G.keys[e.key.toLowerCase()] = false; });
-  cv.addEventListener('pointerdown', e => {
-    if (G.busy) return;
-    const w = toWorld(e.clientX, e.clientY), hit = residentAt(w.x, w.y);
-    if (hit) { const dd = Math.hypot(hit.x - G.you.x, hit.y - G.you.y); if (dd < 70) { talk(hit.id); return; } }
-    G.you.target = { x: w.x, y: w.y };
-  });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { stash(); save(); } });
-  syncWalkers(true);
-  G.last = performance.now(); requestAnimationFrame(frame);
-  toast('Day ' + (Math.floor(S.t / Cal.DAY) + 1) + '. Walk with the arrows or tap; tap someone to talk.', 4000);
+  const wait = el('div', 'panel loading', 'Heedwell…'); v.appendChild(wait);
+  (async () => {
+    await Promise.all([Tiles.load(), LPC.load()]); G.B = Maps.build();
+    await sheetsFor('you'); for (const R of World.here(S)) await sheetsFor(R.id);
+    wait.remove();
+    const d = map('village').buildingDoors.manor;
+    if (S.player.map && G.B.maps[S.player.map] && S.player.x != null && !solidAt(map(S.player.map), S.player.x, S.player.y)) { G.mapId = S.player.map; G.you = { x: S.player.x, y: S.player.y }; }
+    else { G.mapId = 'village'; G.you = { x: d.x * TS + 16, y: (d.y + 1) * TS + 20 }; }
+    Object.assign(G.you, { dir: 'down', frame: 0, moving: false, target: null, step: 0 });
+    hud(); fit(); addEventListener('resize', fit);
+    addEventListener('keydown', e => { G.keys[e.key.toLowerCase()] = true; if ((e.key === 'e' || e.key === ' ') && !G.busy) { e.preventDefault(); const r = nearest(56); if (r) talk(r.id); } });
+    addEventListener('keyup', e => { G.keys[e.key.toLowerCase()] = false; });
+    cv.addEventListener('pointerdown', e => {
+      if (G.busy) return;
+      const w = toWorld(e.clientX, e.clientY), hit = residentAt(w.x, w.y);
+      if (hit) { const dd = Math.hypot(hit.x - G.you.x, hit.y - G.you.y); if (dd < 80) { talk(hit.id); return; } }
+      const m = map(), to = [Math.max(0, Math.min(m.w - 1, cell(w.x))), Math.max(0, Math.min(m.h - 1, cell(w.y)))];
+      G.you.target = path(m, [cell(G.you.x), cell(G.you.y)], to).map(([x, y]) => ({ x: x * TS + 16, y: y * TS + 20 }));
+    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { stash(); save(); } });
+    syncWalkers(true);
+    G.last = performance.now(); requestAnimationFrame(frame);
+    toast('Day ' + (Math.floor(S.t / Cal.DAY) + 1) + '. Walk with the arrows or tap; go in at a door; tap someone to talk.', 4000);
+  })().catch(e => { wait.textContent = 'Heedwell couldn’t load: ' + e.message; });
 }
-function stash() { G.S.player.x = Math.round(G.you.x); G.S.player.y = Math.round(G.you.y); }
+function stash() { if (!G.you) return; G.S.player.x = Math.round(G.you.x); G.S.player.y = Math.round(G.you.y); G.S.player.map = G.mapId; }
 function hud() {
   const h = el('div'); h.id = 'hud';
   const when = el('div', 'when panel'); G.whenEl = when;
@@ -106,7 +157,7 @@ function hud() {
 }
 function updateHud() {
   const S = G.S, a = Cal.at(S.t);
-  G.whenEl.innerHTML = ''; G.whenEl.append(document.createTextNode(`${a.dayName}, ${Cal.time(S.t)}`), el('small', null, `${S.ledger.coins} coins`));
+  G.whenEl.innerHTML = ''; G.whenEl.append(document.createTextNode(`${a.dayName}, ${Cal.time(S.t)}`), el('small', null, `${map().label} · ${S.ledger.coins} coins`));
   const n = World.known(S).length + S.letters.length;
   G.mattersBtn.innerHTML = 'Matters'; if (n) G.mattersBtn.appendChild(el('span', 'n', String(n)));
 }
@@ -130,97 +181,132 @@ function events(evs) {
   for (const e of evs) {
     if (e.hidden) continue;
     if (['known', 'letter', 'word', 'left', 'talk', 'authority', 'settled', 'slipped', 'delegate', 'ledger', 'arrive'].includes(e.type)) { toast(e.text, 3600); saveNow = true; }
+    if (e.type === 'arrive' && e.who) sheetsFor(e.who);
   }
   if (saveNow) { stash(); save(); updateHud(); }
 }
+// Through a door: into the room behind it, or back out into the village in front of it.
+function through(m, x, y) {
+  const d = m.doors[cell(x) + ',' + cell(y)]; if (!d) return false;
+  if (m.outside) { const h = G.S.homes.find(h => h.id === d.to); if (h && !h.sound) { toast('Boarded up until it’s repaired.'); return false; } }
+  G.mapId = d.to; G.you.x = d.x * TS + 16; G.you.y = d.y * TS + 22; G.you.dir = d.face; G.you.target = null;
+  G.fade = 1; updateHud(); stash();
+  return true;
+}
 function walk(dt) {
-  const Y = G.you, K = G.keys, sp = 90 * dt;
+  const Y = G.you, K = G.keys, sp = 110 * dt, m = map();
   let dx = (K.arrowright || K.d ? 1 : 0) - (K.arrowleft || K.a ? 1 : 0), dy = (K.arrowdown || K.s ? 1 : 0) - (K.arrowup || K.w ? 1 : 0);
   if (dx || dy) Y.target = null;
-  else if (Y.target) { const tx = Y.target.x - Y.x, ty = Y.target.y - Y.y, d = Math.hypot(tx, ty); if (d < 3) Y.target = null; else { dx = tx / d; dy = ty / d; } }
+  else if (Y.target && Y.target.length) { const p = Y.target[0], tx = p.x - Y.x, ty = p.y - Y.y, d = Math.hypot(tx, ty); if (d < 3) { Y.target.shift(); if (!Y.target.length) Y.target = null; } else { dx = tx / d; dy = ty / d; } }
   const len = Math.hypot(dx, dy);
   Y.moving = len > 0;
   if (!Y.moving) { Y.frame = 0; return; }
   dx /= len; dy /= len;
   const nx = Y.x + dx * sp, ny = Y.y + dy * sp;
-  if (!M.solid(nx, Y.y)) Y.x = nx; else if (Y.target && Math.abs(dy) < 0.2) Y.target = null;
-  if (!M.solid(Y.x, ny)) Y.y = ny; else if (Y.target && Math.abs(dx) < 0.2) Y.target = null;
+  // (a door is walked into from in front of it, whatever's either side)
+  if (m.doors[cell(nx) + ',' + cell(ny)] && through(m, nx, ny)) return;
+  const tgt = !!Y.target;
+  if (!solidAt(m, nx, Y.y) || (tgt && !m.solid.get(cell(nx), cell(Y.y)))) Y.x = nx;
+  if (!solidAt(m, Y.x, ny) || (tgt && !m.solid.get(cell(Y.x), cell(ny)))) Y.y = ny;
   Y.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-  Y.step += dt * 8; Y.frame = Math.floor(Y.step) % 4;
-  const place = M.near(Y.x, Y.y);
+  Y.step += dt * 10; Y.frame = 1 + Math.floor(Y.step) % 8;
+  const place = placeOf(G.mapId, Y.x, Y.y);
   G.S.player.place = place || 'away';
   World.move(G.S, G.S.player.place);
 }
-// (where each resident is meant to be now, and their walk there: along the street, at a steady pace)
+// Where each resident is meant to be now (js/schedule.js), and their walk there: out of doors, along the paths, in at the right door.
 function syncWalkers(snap) {
   const S = G.S, here = World.here(S);
   for (const id in G.walkers) if (!here.find(r => r.id === id)) delete G.walkers[id];
   const count = {};
   for (const R of here) {
-    const w = Sched.where(R, S.t), inc = S.planned.find(p => p.who === R.id && p.t <= S.t + 60);
-    const place = w.doing === 'asleep' ? null : w.place;
-    const key = place || 'home';
-    count[key] = (count[key] || 0) + 1;
-    const goal = place ? M.spot(place, count[key] - 1, place === 'cottages' ? R.home : null) : M.spot('cottages', 0, R.home);
+    if (!G.sheets[R.id]) { sheetsFor(R.id); continue; }
+    const w = Sched.where(R, S.t), key = w.place + ':' + w.doing;
+    const n = count[w.place] = (count[w.place] || 0) + 1;
     let W = G.walkers[R.id];
-    if (!W) { W = G.walkers[R.id] = { id: R.id, x: goal.x, y: goal.y, place: key, path: [], dir: 'down', frame: 0, step: 0, asleep: !place }; continue; }
-    W.asleep = !place && !W.path.length;
-    if (snap) { W.x = goal.x; W.y = goal.y; W.path = []; W.place = key; continue; }
-    if (W.place !== key) { const from = W.place === 'home' ? 'cottages' : W.place, to = place || 'cottages'; W.path = M.route(from, to).concat([goal]); W.place = key; }
-    else if (!W.path.length && Math.hypot(W.x - goal.x, W.y - goal.y) > 2) W.path = [goal];
-    void inc;
+    if (W && W.key === key && !snap) continue;
+    const goal = Maps.place(R, w.place, n - 1, w.doing);
+    if (!W || snap) { W = G.walkers[R.id] = { id: R.id, map: goal.map, x: goal.x * TS + 16, y: goal.y * TS + 20, legs: [], dir: goal.face, face: goal.face, frame: 0, step: 0, key, asleep: !!goal.lying }; continue; }
+    W.key = key; W.face = goal.face; W.asleep = false; W.lying = !!goal.lying;
+    W.legs = legs(W.map, [cell(W.x), cell(W.y)], goal.map, [goal.x, goal.y]);
   }
 }
 function moveWalkers(dt) {
-  const sp = 30 * Cal.SPEED * dt;
+  const sp = 64 * dt;
   for (const id in G.walkers) {
     const W = G.walkers[id];
-    if (!W.path.length) { W.frame = 0; continue; }
-    const p = W.path[0], dx = p.x - W.x, dy = p.y - W.y, d = Math.hypot(dx, dy);
-    if (d <= sp) { W.x = p.x; W.y = p.y; W.path.shift(); }
+    if (!W.legs.length) { W.frame = 0; W.dir = W.face; if (W.lying) W.asleep = true; continue; }
+    const L = W.legs[0];
+    if (!L.cells.length) {
+      W.legs.shift();
+      const next = W.legs[0];
+      if (next && next.map !== W.map) { W.map = next.map; const c = next.from || (next.map === 'village' ? [map(L.map).outsideDoor.x, map(L.map).outsideDoor.y + 1] : null); if (c) { W.x = c[0] * TS + 16; W.y = c[1] * TS + 20; } }
+      continue;
+    }
+    const [cx, cy] = L.cells[0], px = cx * TS + 16, py = cy * TS + 20, dx = px - W.x, dy = py - W.y, d = Math.hypot(dx, dy);
+    if (d <= sp) { W.x = px; W.y = py; L.cells.shift(); }
     else { W.x += dx / d * sp; W.y += dy / d * sp; W.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); }
-    W.step += dt * 7; W.frame = Math.floor(W.step) % 4;
+    W.step += dt * 9; W.frame = 1 + Math.floor(W.step) % 8;
   }
 }
 
 // ── Drawing ──
 function toWorld(cx, cy) { return { x: G.cam.x + cx * G.dpr / G.k, y: G.cam.y + cy * G.dpr / G.k }; }
+function darkness(minute) { const h = minute / 60; return h < 5 ? 0.6 : h < 7 ? 0.6 * (7 - h) / 2 : h < 18 ? 0 : h < 21 ? 0.6 * (h - 18) / 3 : 0.6; }
 function draw(now) {
-  const cv = $('#village canvas'); if (!cv) return;
+  const cv = $('#village canvas'); if (!cv || !G.B) return;
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
-  const vw = cv.width / G.k, vh = cv.height / G.k;
-  G.cam.x = Math.round(Math.max(0, Math.min(M.W - vw, G.you.x - vw / 2))); G.cam.y = Math.round(Math.max(0, Math.min(M.H - vh, G.you.y - vh / 2)));
+  const m = map(), vw = cv.width / G.k, vh = cv.height / G.k, MW = m.w * TS, MH = m.h * TS;
+  // (the camera on you; a room smaller than the screen sits in the middle of it)
+  G.cam.x = MW <= vw ? -Math.round((vw - MW) / 2) : Math.round(Math.max(0, Math.min(MW - vw, G.you.x - vw / 2)));
+  G.cam.y = MH <= vh ? -Math.round((vh - MH) / 2) : Math.round(Math.max(0, Math.min(MH - vh, G.you.y - 16 - vh / 2)));
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#120c10'; g.fillRect(0, 0, cv.width, cv.height);
   g.setTransform(G.k, 0, 0, G.k, -G.cam.x * G.k, -G.cam.y * G.k);
-  g.fillStyle = '#2a3a24'; g.fillRect(G.cam.x, G.cam.y, vw, vh);
-  g.drawImage(G.map, 0, 0);
-  // (the cottages not yet repaired: boarded)
-  for (const h of G.S.homes) if (!h.sound) { const b = M.BUILDINGS.find(x => x.id === h.id); if (b) { g.fillStyle = 'rgba(40,30,24,0.45)'; g.fillRect(b.x, b.y + b.h * 0.56, b.w, b.h * 0.44); g.fillStyle = '#6a4a30'; g.fillRect(b.door.x - 14, b.y + b.h - 30, 28, 4); g.fillRect(b.door.x - 14, b.y + b.h - 18, 28, 4); } }
-  // people, back to front
+  g.drawImage(m.ground, 0, 0);
+  for (const o of m.objects) if (o.ground) o.draw(g);
+  // everything that stands, back to front by where its foot is: buildings, trees, furniture, people
   const S = G.S, list = [];
-  for (const id in G.walkers) { const W = G.walkers[id]; if (W.asleep) continue; const c = Cast.get(id); list.push({ x: W.x, y: W.y, look: c.look, body: c.gender, dir: W.dir, frame: W.path.length ? W.frame : 0, pose: W.path.length ? 'walk' : 'stand', id }); }
-  list.push({ x: G.you.x, y: G.you.y, look: S.player.look, body: S.player.body, dir: G.you.dir, frame: G.you.frame, pose: G.you.moving ? 'walk' : 'stand', you: true });
-  list.sort((a, b) => a.y - b.y);
+  for (const o of m.objects) if (!o.ground) list.push({ foot: o.foot, o });
+  for (const id in G.walkers) { const W = G.walkers[id]; if (W.map !== G.mapId || W.asleep) continue; list.push({ foot: W.y, p: W }); }
+  list.push({ foot: G.you.y, p: Object.assign({ id: 'you' }, G.you) });
+  list.sort((a, b) => a.foot - b.foot);
   const open = new Set(World.known(S).filter(I => I.culpritKnown).map(I => I.blamed || I.who));
-  for (const p of list) {
-    const [facing, flip] = faceOf(p.dir), s = sprite(p.look, p.body === 'm' ? 'm' : 'f', facing, flip, p.pose, p.frame);
-    g.fillStyle = 'rgba(20,30,20,0.3)'; g.fillRect(Math.round(p.x - 9), Math.round(p.y - 2), 18, 4);
-    g.drawImage(s.cv, Math.round(p.x - s.ax), Math.round(p.y - s.ay));
-    if (p.id && open.has(p.id)) { g.fillStyle = '#c8443a'; g.fillRect(Math.round(p.x - 2), Math.round(p.y - 66), 4, 8); g.fillRect(Math.round(p.x - 2), Math.round(p.y - 56), 4, 3); }
+  const idle = Math.floor(now / 600) % 2;
+  for (const it of list) {
+    if (it.o) { it.o.draw(g); if (it.o.building && m.outside) boarded(g, it.o); continue; }
+    const p = it.p, sh = G.sheets[p.id]; if (!sh) continue;
+    g.fillStyle = 'rgba(20,24,16,0.28)'; g.beginPath(); g.ellipse(Math.round(p.x), Math.round(p.y), 10, 4, 0, 0, 7); g.fill();
+    const moving = p.id === 'you' ? p.moving : p.legs && p.legs.length;
+    LPC.draw(g, sh, moving ? 'walk' : 'idle', p.dir, moving ? p.frame : idle, p.x, p.y);
+    if (p.id !== 'you' && open.has(p.id)) { g.fillStyle = '#c8443a'; g.fillRect(Math.round(p.x - 2), Math.round(p.y - 70), 4, 8); g.fillRect(Math.round(p.x - 2), Math.round(p.y - 60), 4, 3); }
   }
-  M.night(g, Cal.at(S.t).minute, { x: G.cam.x, y: G.cam.y, w: vw, h: vh });
+  // the light: night outside, lamplight indoors
+  const dark = darkness(Cal.at(S.t).minute);
+  if (dark > 0.01) {
+    g.fillStyle = m.outside ? `rgba(14,18,48,${dark.toFixed(3)})` : `rgba(30,16,8,${(dark * 0.45).toFixed(3)})`; g.fillRect(G.cam.x, G.cam.y, vw, vh);
+    if (m.outside) { g.save(); g.globalCompositeOperation = 'lighter'; for (const o of m.objects) if (o.name === 'lamp') { const gr = g.createRadialGradient(o.x * TS + 16, o.y * TS + 16, 2, o.x * TS + 16, o.y * TS + 16, 70); gr.addColorStop(0, `rgba(255,180,90,${(0.5 * dark).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,180,90,0)'); g.fillStyle = gr; g.fillRect(o.x * TS - 60, o.y * TS - 60, 152, 152); } g.restore(); }
+  }
   // names of those near you
   g.font = '8px "Subbi Pixel", monospace'; g.textAlign = 'center';
-  for (const p of list) if (p.id && Math.hypot(p.x - G.you.x, p.y - G.you.y) < 70) { const t = Cast.get(p.id).called; g.fillStyle = 'rgba(36,24,32,0.8)'; const w = g.measureText(t).width + 6; g.fillRect(Math.round(p.x - w / 2), Math.round(p.y - 76), Math.round(w), 10); g.fillStyle = '#fbf3e4'; g.fillText(t, Math.round(p.x), Math.round(p.y - 68)); }
+  for (const it of list) { const p = it.p; if (!p || p.id === 'you' || Math.hypot(p.x - G.you.x, p.y - G.you.y) > 80) continue; const t = Cast.get(p.id).called; g.fillStyle = 'rgba(36,24,32,0.8)'; const w = g.measureText(t).width + 6; g.fillRect(Math.round(p.x - w / 2), Math.round(p.y - 74), Math.round(w), 10); g.fillStyle = '#fbf3e4'; g.fillText(t, Math.round(p.x), Math.round(p.y - 66)); }
+  if (G.fade > 0) { g.fillStyle = `rgba(0,0,0,${G.fade.toFixed(3)})`; g.fillRect(G.cam.x, G.cam.y, vw, vh); G.fade = Math.max(0, G.fade - 0.08); }
   g.setTransform(1, 0, 0, 1, 0, 0);
+}
+// (a cottage not yet repaired: boards across its door and windows)
+function boarded(g, o) {
+  const h = G.S.homes.find(h => h.id === o.building); if (!h || h.sound) return;
+  const d = map('village').buildingDoors[o.building];
+  g.fillStyle = '#6a4a30'; g.strokeStyle = '#3a2618'; g.lineWidth = 1;
+  for (const yy of [8, 26, 44]) { g.fillRect(d.x * TS - 3, (d.y - 1) * TS + yy, TS + 6, 5); g.strokeRect(d.x * TS - 3 + 0.5, (d.y - 1) * TS + yy + 0.5, TS + 5, 4); }
 }
 function residentAt(x, y) {
   let best = null, bd = 1e9;
-  for (const id in G.walkers) { const W = G.walkers[id]; if (W.asleep) continue; if (x > W.x - 14 && x < W.x + 14 && y > W.y - 58 && y < W.y + 4) { const d = Math.abs(W.y - y); if (d < bd) { bd = d; best = W; } } }
+  for (const id in G.walkers) { const W = G.walkers[id]; if (W.map !== G.mapId || W.asleep) continue; if (x > W.x - 16 && x < W.x + 16 && y > W.y - 56 && y < W.y + 6) { const d = Math.abs(W.y - y); if (d < bd) { bd = d; best = W; } } }
   return best;
 }
 function nearest(r) {
   let best = null, bd = r;
-  for (const id in G.walkers) { const W = G.walkers[id]; if (W.asleep) continue; const d = Math.hypot(W.x - G.you.x, W.y - G.you.y); if (d < bd) { bd = d; best = W; } }
+  for (const id in G.walkers) { const W = G.walkers[id]; if (W.map !== G.mapId || W.asleep) continue; const d = Math.hypot(W.x - G.you.x, W.y - G.you.y); if (d < bd) { bd = d; best = W; } }
   return best;
 }
 
@@ -398,10 +484,11 @@ function sheet() {
   document.body.appendChild(wrap);
 }
 function sendFor(id) {
-  // (the evening reckoning: they come up to the manor)
-  const d = M.PLACES.study; G.you.x = d.x + 30; G.you.y = d.y + 10; G.S.player.place = 'study';
-  const W = G.walkers[id]; if (W) { W.x = d.x; W.y = d.y; W.path = []; W.asleep = false; }
-  talk(id);
+  // (the evening reckoning: they come up to the manor, to the study)
+  const st = map('manor').spots.study, R = G.S.residents[id];
+  G.mapId = 'manor'; G.you.x = st[0] * TS + 16; G.you.y = (st[1] + 1) * TS + 20; G.you.dir = 'up'; G.you.target = null; G.S.player.place = 'study'; G.fade = 1;
+  const W = G.walkers[id]; if (W) { Object.assign(W, { map: 'manor', x: st[0] * TS + 16, y: st[1] * TS + 20, legs: [], asleep: false, lying: false, dir: 'down', face: 'down', key: 'study' }); }
+  void R; updateHud(); talk(id);
 }
 function toBed() {
   if (G.busy) return;
@@ -410,7 +497,7 @@ function toBed() {
   S.player.awake = false;
   events(World.advance(S, wake - S.t));
   S.player.awake = true;
-  const d = M.doorOf(M.BUILDINGS[0]); G.you.x = d.x; G.you.y = d.y + 20; G.you.dir = 'down';
+  const st = map('manor').spots.you; G.mapId = 'manor'; G.you.x = st[0] * TS + 16; G.you.y = st[1] * TS + 20; G.you.dir = 'down'; G.you.target = null; G.fade = 1;
   syncWalkers(true); stash(); save(); updateHud();
   toast(`${Cal.at(S.t).dayName}. Up at six.`, 2600);
 }

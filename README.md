@@ -46,8 +46,10 @@ Each file in `js/` works from a `<script>` tag or from Node.
 | `profile.js`, `voice.js` | A resident as subbi's sub (profile, relationship), and their lines on the screen and after |
 | `ui/pix.js`, `figure.js`, `avatar.js`, `scene.js`, `icons.js`, `sound.js`, `dialogue.js` | subbi's pixel art, portraits, avatars, scene, icons, sound and conversation box, ported unchanged |
 | `ui/spank.js` | subbi's spanking screen; passes holding back through and shows it on the bar |
-| `ui/map.js` | The village drawn in code: buildings, roads, stream, green, trees, night; walking and routes |
-| `ui/game.js` | The game: start, walking, the clock, residents, talking, the incident loop, letters, repairs, sleep, saving |
+| `ui/tiles.js` | The LPC tile atlases: terrain laid by rule so paths and ponds blend into the grass, buildings put together from wall, roof, gable, door and window pieces, and props with footprints |
+| `ui/maps.js` | The village (winding lanes, the green and its well, the stream and bridge, the pond, field, pinfold, meadow, orchard and wood) and the room behind every door, with where each trade works inside |
+| `ui/lpc.js` | Residents drawn from LPC's adult character parts, recoloured to each one's looks, in work clothes for their trade |
+| `ui/game.js` | The game: start, walking in and out of doors, the clock, residents walking to work and working inside, talking, the incident loop, letters, repairs, sleep, saving |
 
 ```bash
 npm test
@@ -58,3 +60,7 @@ npm run sim -- 84 8 mixed
 ```
 
 `tools/icons.js` redraws the app icons. The harness plays five policies (attentive, lenient, harsh, unfair, absent) over twelve weeks.
+
+## Art
+
+The village, its rooms and its residents are drawn with art from the Liberated Pixel Cup (the LPC Tile Atlas and Atlas 2, and the Universal LPC character parts), under CC-BY-SA 3.0 and GPL 3.0. Every artist is named in [CREDITS.md](CREDITS.md) (written by `node tools/credits.js`). That art, and changes made to it, stay under those licences. Portraits and the spanking screen keep subbi's own pixel art.

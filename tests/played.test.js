@@ -3,7 +3,8 @@ globalThis.window = globalThis;
 const test = require('node:test'), assert = require('node:assert/strict');
 const W = require('../js/world.js'), Charter = require('../js/charter.js'), Cal = require('../js/calendar.js'), D = require('../js/discipline.js');
 const Correction = require('../js/correction.js'), Profile = require('../js/profile.js'), Voice = require('../js/voice.js'), Rng = require('../js/rng.js');
-const VillageMap = require('../js/ui/map.js');
+require('../js/ui/tiles.js'); require('../js/ui/maps.js'); require('../js/village.js'); require('../js/schedule.js'); require('../js/cast.js');
+const { Maps, Village, Schedule: Sched } = globalThis;
 
 function incident(S, who, extra) {
   const I = Object.assign({ id: S.nextId++, t: S.t, kind: 'hoarding', who, place: S.player.place, harmed: null, severity: 3.2, deliberate: true,
@@ -69,10 +70,35 @@ test('the screen’s simulation, run headless with a resident’s profile, ends 
   const r = C.result || C.end();
   assert.equal(r.outcome, 'word'); assert.ok(said && said.includes(R.charter.word));
 });
-test('the map: every place is reachable on foot from the manor door, and none of them stands inside a wall', () => {
-  for (const k in VillageMap.PLACES) { const p = VillageMap.PLACES[k]; assert.ok(!VillageMap.solid(p.x, p.y), `${k} stands clear`); assert.ok(!VillageMap.solid(p.road.x, p.road.y), `${k}’s road is clear`); }
-  // (a flood fill at 4-pixel steps from the manor's door)
-  const step = 4, seen = new Set(), d = VillageMap.doorOf(VillageMap.BUILDINGS[0]), q = [[Math.round(d.x / step), Math.round((d.y + 10) / step)]];
-  while (q.length) { const [x, y] = q.pop(), k = x + ',' + y; if (seen.has(k) || VillageMap.solid(x * step, y * step)) continue; seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
-  for (const k in VillageMap.PLACES) { const p = VillageMap.PLACES[k]; assert.ok(seen.has(Math.round(p.x / step) + ',' + Math.round(p.y / step)), `${k} can be walked to`); }
+// (the cells you can get to on foot from one cell of a map; a door counts as reached, but isn't walked through)
+function reach(m, from) {
+  const seen = new Set([from.join()]), q = [from];
+  while (q.length) {
+    const [x, y] = q.shift();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy, k = nx + ',' + ny;
+      if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || seen.has(k)) continue;
+      if (m.solid.get(nx, ny) && !m.doors[k]) continue;
+      seen.add(k); if (!m.doors[k]) q.push([nx, ny]);
+    }
+  }
+  return seen;
+}
+test('the maps: every door, every room and every place a resident stands can be walked to', () => {
+  const { maps } = Maps.build(), V = maps.village, d = V.buildingDoors.manor, out = reach(V, [d.x, d.y + 1]);
+  for (const [id, door] of Object.entries(V.buildingDoors)) {
+    assert.ok(out.has(door.x + ',' + door.y), `the ${id} door can be walked to`);
+    assert.ok(V.doors[door.x + ',' + door.y], `the ${id} door leads in`);
+    const R = maps[V.doors[door.x + ',' + door.y].to], inside = reach(R, [R.exit.x, R.exit.y - 1]);
+    assert.ok(!R.solid.get(R.exit.x, R.exit.y - 1), `inside the ${id} door is clear`);
+    assert.ok(inside.has(R.exit.x + ',' + R.exit.y), `the way out of the ${id} can be walked to`);
+    for (const [k, s] of Object.entries(R.spots)) if (!k.startsWith('bed')) assert.ok(inside.has(s[0] + ',' + s[1]) && !R.solid.get(s[0], s[1]), `${R.id}: ${k} can be stood at`);
+  }
+  for (const [k, s] of Object.entries(V.spots)) assert.ok(out.has(s[0] + ',' + s[1]) && !V.solid.get(s[0], s[1]), `the ${k} can be stood at`);
+  // every place of the village has somewhere to stand, for every role, working or not
+  const R = { id: 'x', home: 'cottage3', role: 'baker' };
+  for (const p of Object.keys(Village.PLACES)) for (const role of Object.keys(Village.ROLES)) for (const doing of ['work', 'free', 'asleep']) {
+    const at = Maps.place(Object.assign({}, R, { role }), p, 0, doing), m = maps[at.map];
+    assert.ok(m && at.x >= 0 && at.y >= 0 && at.x < m.w && at.y < m.h, `${role} at ${p} (${doing}) stands on the map`);
+  }
 });
