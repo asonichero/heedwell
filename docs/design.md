@@ -87,7 +87,7 @@ Each resident is a fenwick character sheet (name, age, tale, core flaw, how they
 
 **Routines** follow redlessons: where each resident is follows from the day and the time, the same every time it’s asked. They leave their doors, walk the lanes to work, the well, the green or the inn, and go home. Lay day and the seasons change the pattern. A flaw bends a routine: late to the forge, off into the wood, out after curfew.
 
-**The cast pool.** At a new game you choose women only, men only, or all. The pool is filtered by that, and the village draws from it as it grows. The starting three are picked from whoever matches.
+**The cast pool.** At a new game you choose women only, men only, or all. The pool is filtered by that, and the village draws from it as it grows. The first three are a fixed trio for each cast mix, chosen to show off the incident loop and fill core roles: Marigold Locke, Gretel Brandt and Hans Kessler (mixed); Marigold Locke, Gretel Brandt and Philippa Beaumont (women only); Hans Kessler, Jack Spriggs and Florian Wells (men only).
 
 | Resident | Tale | Age | Core flaw |
 | --- | --- | --- | --- |
@@ -105,18 +105,18 @@ Each resident is a fenwick character sheet (name, age, tale, core flaw, how they
 | Kitty Fisher | Lucy Locket | 24 | Keeps what she finds: finders keepers |
 | Jack Spriggs | Jack and the Beanstalk | 25 | It always worked out: reckless, takes what isn’t his |
 | Hans Kessler | The boy who never learned to shiver | 24 | Fearless to the point of foolishness, unmoved by consequence |
-| Hansel Brandt *(draft)* | Hansel and Gretel | 21 | Greed and a sweet tooth: follows wherever comfort is offered, and trusts it too easily |
+| Hansel Brandt | Hansel and Gretel | 21 | Greed and a sweet tooth: follows wherever comfort is offered, and trusts it too easily |
 | Georgie Porter | Georgie Porgie | 19 | Kisses and runs: takes liberties, then flees what follows |
-| Tom Piper *(draft)* | Tom, the Piper’s Son (from redlessons’ Tom Ferrier) | 20 | Dares and showing off: steals or breaks things for the thrill of it, then runs when caught |
-| Robin (Puck) Goodfellow *(draft)* | Little Jack Horner and Jack Be Nimble | 24 | Helps himself and congratulates himself for it (“what a good boy am I”), and shows off recklessly near fire and danger |
-| Florian Wells *(draft)* | The Frog Prince | 25 | Entitlement: expects favours and promises kept for him, but keeps none himself |
-| Davey Blue *(draft)* | Little Boy Blue | 20 | Sleeps on duty: the sheep in the meadow, the cows in the corn. Heedwell’s second shepherd, alongside Peep |
-| Colin Miller *(draft)* | Puss in Boots (the miller’s son, “Marquis of Carabas”) | 22 | Lets others scheme and lie on his behalf, and takes credit he hasn’t earned |
-| Simon Pye *(draft)* | Simple Simon, broadened from the chapbook *Simple Simon’s Misfortunes* | 22 | Blunders: takes instructions literally, gets them wrong, and wants things without paying for them |
-| Nico Lorenzini *(draft)* | A Pinocchio figure (no wooden origin; surname from Collodi’s real name) | 21 | Lies, truancy, and being easily led astray by bad company |
-| William Winkle *(draft)* | Wee Willie Winkie | 23 | Officious: oversteps his authority as the Watchman and pries into others’ business. A natural delegate for curfew, and a test of delegates |
+| Tom Piper | Tom, the Piper’s Son (from redlessons’ Tom Ferrier) | 20 | Dares and showing off: steals or breaks things for the thrill of it, then runs when caught |
+| Robin (Puck) Goodfellow | Little Jack Horner and Jack Be Nimble | 24 | Helps himself and congratulates himself for it (“what a good boy am I”), and shows off recklessly near fire and danger |
+| Florian Wells | The Frog Prince | 25 | Entitlement: expects favours and promises kept for him, but keeps none himself |
+| Davey Blue | Little Boy Blue | 20 | Sleeps on duty: the sheep in the meadow, the cows in the corn. Heedwell’s second shepherd, alongside Peep |
+| Colin Miller | Puss in Boots (the miller’s son, “Marquis of Carabas”) | 22 | Lets others scheme and lie on his behalf, and takes credit he hasn’t earned |
+| Simon Pye | Simple Simon, broadened from the chapbook *Simple Simon’s Misfortunes* | 22 | Blunders: takes instructions literally, gets them wrong, and wants things without paying for them |
+| Nico Lorenzini | A Pinocchio figure (no wooden origin; surname from Collodi’s real name) | 21 | Lies, truancy, and being easily led astray by bad company |
+| William Winkle | Wee Willie Winkie | 23 | Officious: oversteps his authority as the Watchman and pries into others’ business. A natural delegate for curfew, and a test of delegates |
 
-The pool holds 12 women and 12 men, so a women-only, men-only or mixed game each has a full village to draw from. Both single-sex games have a shepherd (Peep or Davey Blue), and a mixed game has both. Rows marked *draft* are proposals for review. All surnames are proposals too: each one hints at its tale without naming it.
+The pool holds 12 women and 12 men, so a women-only, men-only or mixed game each has a full village to draw from. Both single-sex games have a shepherd (Peep or Davey Blue), and a mixed game has both. Each surname hints at its tale without naming it.
 
 **Backstories.** Fenwick’s histories are kept but moved to Heedwell: each resident’s story stopped before its lesson, and they wrote asking to come. The one family tie inside the pool, Gretel and Hansel, is kept. Georgie and William are not related. Ties outside it (Goldie’s father the smith, Rose’s mother) are dropped or rewritten. Redlessons’ “eighteen and young for it” framing of Bo Peep is dropped: Philippa is a grown woman.
 
@@ -291,6 +291,4 @@ The pieces that are new are the tile map and movement, multi-resident `world.js`
 
 ## Open questions
 
-- [ ] **Draft characters.** Review the draft flaws for Hansel, Tom, Puck, Florian, Davey, Colin, Simon, Nico and William, and the proposed surnames and default roles.
-- [ ] **Redlessons’ other cast.** Should Agnes Thatcher and the Barrows (Wee Barrow, 22, from Goldilocks’s bears) join the pool?
-- [ ] **Starting three.** Pick a starting trio for each cast mix, or draw them at random from the matching pool?
+None remain. The last three were settled on 22 December 2026: the drafted characters are accepted as written, the pool stays at 12 women and 12 men with no more from redlessons, and each cast mix starts with a fixed trio (see Residents).
