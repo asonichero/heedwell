@@ -30,7 +30,7 @@ These were settled on 22 December 2026, before any code.
 | Time away | The village waits while you’re not playing |
 | Evenings | No limit on whom you visit: the evening ends at your bedtime, and walking between homes takes time |
 | Stop word | Each resident chooses their own in their charter. Calling it costs them, birchwood-style, and repeated calls make them leave. Near their limit, a resident may hold back from calling it, and it shows |
-| Over the arm | Whatever is to hand where it happens: a settle at the manor, a bench or a table’s edge in their home |
+| Over the arm | Whatever is to hand where it happens: a settle at the manor, a bench or a table’s edge in their home. Breaches can be dealt with in situ, witnessed if the charter allows, or held for an evening reckoning. Consequences can be viewed from above (subbi) or from the front |
 | Romance and intimacy | Left out entirely |
 | The player | subbi’s unnamed “You”: you set how you look and present, and what residents call you |
 | Your day beyond the residents | Village upkeep: homes, jobs, repairs and an income from the residents’ trades. No farming |
@@ -133,6 +133,8 @@ A charter is subbi’s terms page, made into a signed document per resident, and
 5. **Their stop word**, chosen by them.
 6. **What they call you.**
 
+A charter also says whether they accept **witnessed discipline**: consequences given in front of other residents, in situ. Most accept it. Those who don’t are taken somewhere private or have the matter held (see Discipline).
+
 **The stop word** (birchwood’s rule, as decided). Saying it stops any consequence at once, and nothing overrides it. It also costs them: Valued −2, Satisfaction −1, Composure −1, Resentment +1. On the second call, if their Resentment is 6 or more, or otherwise on the third, they leave Heedwell for good. Calls count over the resident’s whole stay.
 
 The count is not shown on screen, but residents talk about it (“I’ve used it twice. I won’t again.”), so you know where things stand.
@@ -195,7 +197,16 @@ Discipline is subbi’s engine, kept as it works now: every consequence has a we
 | Lost privileges | The inn, evenings on the green, the fair, visiting a friend, for a set time | subbi |
 | Spanking | subbi’s spanking screen exactly: warmed up with your hand, implements to hand once warm, *Count them*, clothes, marks, cream, over your knee or over whatever is to hand, their stop word | subbi |
 
-Spankings happen in private, in your study or in their own home. Over the arm uses whatever is to hand there: a settle at the manor, a bench or a table’s edge in a cottage, each drawn in subbi’s over-the-arm pose. The paddle and belt open by subbi’s ladder (taken well, trust, a calm fortnight), and they may ask for them, offer, or be asked.
+Discipline happens where the breach is found or is held for later, as below. Over the arm uses whatever is to hand there: a settle at the manor, a bench or a table’s edge in a cottage, each drawn in subbi’s over-the-arm pose. The paddle and belt open by subbi’s ladder (taken well, trust, a calm fortnight), and they may ask for them, offer, or be asked.
+
+**In situ or held.** Every resident knows every other resident is here to be disciplined, so a breach can be dealt with on the spot instead of taking up your evening. When you catch one, you choose:
+
+- **In situ**: dealt with there and then. If their charter has *witnessed discipline* (most residents accept it), it happens where they stand, in front of whoever is about. If it doesn’t, you take them to the nearest private place (a cottage, the inn’s back room, the mill store, behind the forge). If there’s none nearby, or others are likely to come by, it is held instead.
+- **Held**: kept for an evening reckoning at the manor or in their home. The breach waits on their sheet and in their mind (“I know what’s coming tonight”). Holding something too long, or forgetting it, counts as letting it slide.
+
+Witnesses react according to their temperaments: sympathy, gloating, embarrassment, or a quiet resolve not to be next. A witnessed consequence weighs a little more (as bare corner time does in subbi), and costs more Composure for a proud resident. Residents can also witness a consequence they caused, which counts towards restitution.
+
+**Breaches caught on the night round.** The Watchman deals with breaches in situ by default (curfew broken, someone out where they shouldn’t be), within what the charters allow delegates. A breach he holds is dealt with the following day, after lunch, when he rises.
 
 **Delegates.** You can give a resident authority over another, for a scope you define: a housemate over shared chores, the Watchman over curfew, an employer at work. Both charters must say so: the delegate’s (they agree to hold it) and the affected resident’s (they accept it, and which consequences the delegate may give). By default a delegate can give only warnings, restitution, extra work and lines. A charter can add more, up to spanking, if both residents agree to it. Delegates have temperaments and flaws of their own. They can be too harsh, too lenient or unfair, and you hear about it. You can overturn a delegate’s decision, which costs the delegate some Valued and helps the resident.
 
@@ -284,7 +295,11 @@ Residents never move on. Each has a growth arc that can be completed, and once i
 
 ## Look, tech and milestones
 
-**Look.** subbi’s pixel art throughout: everything drawn in code at low resolution into a material buffer, rendered with outlines, shading, light and cast shadows, and scaled up in whole-number steps. There are no image files apart from the app icons. The village map is top-down at a three-quarter angle, Stardew-style, on a tile grid. Residents and your avatar use subbi’s avatar parts (big head, short legs, kept to an adult’s proportions) with four-direction walk cycles. Portraits in conversations come from subbi’s `figure.js`, and the spanking close-up is subbi’s `scene.js` as it stands. Day and night light, lanterns at dusk, and the season’s palette come from redlessons’ calendar.
+**Look.** subbi’s pixel art throughout: everything drawn in code at low resolution into a material buffer, rendered with outlines, shading, light and cast shadows, and scaled up in whole-number steps. There are no image files apart from the app icons. The village map is top-down at a three-quarter angle, Stardew-style, on a tile grid. Residents and your avatar use subbi’s avatar parts (big head, short legs, kept to an adult’s proportions) with four-direction walk cycles. Portraits in conversations come from subbi’s `figure.js`.
+
+**Two views of a consequence.** The spanking close-up has subbi’s top view (`scene.js` as it stands) and a new front view, level with the resident, showing their face and the setting behind them. In situ, witnesses show in the background of the front view. You can switch views at any time.
+
+Day and night light, lanterns at dusk, and the season’s palette come from redlessons’ calendar.
 
 **Tech.** subbi’s rules carry over:
 
