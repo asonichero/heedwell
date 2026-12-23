@@ -23,8 +23,21 @@ function createUI(G) {
 
   function portrait(id, mood) {
     const look = id === 'you' ? G.player.look : root.HeedWorld2.lookFor(id);
-    const c = root.Portraits.make(look, mood || 'calm'), wrap = h('div', { class: 'portrait' });
-    const img = document.createElement('canvas'); img.width = 48; img.height = 48; img.getContext('2d').drawImage(c, 0, 0); wrap.append(img);
+    // drawn with the figures' own renderer, finer than the walking sprites: their mood on their face, a blink now and then, the mouth
+    // moving while their line types out
+    const wrap = h('div', { class: 'portrait' }), img = document.createElement('canvas'); img.width = 64; img.height = 64; wrap.append(img);
+    const x = img.getContext('2d'); mood = mood || 'calm';
+    let talking = false, blinkUntil = 0, nextBlink = performance.now() + 1200 + Math.random() * 2400, shown = '';
+    const draw = now => {
+      if (now > nextBlink) { blinkUntil = now + 130; nextBlink = now + 2200 + Math.random() * 3200; }
+      const open = talking && Math.floor(now / 110) % 2 === 0, key = (open ? 't' : '') + (now < blinkUntil ? 'b' : '');
+      if (key === shown) return; shown = key;
+      x.clearRect(0, 0, 64, 64); x.drawImage(root.Poses.bust(look, mood, { talk: open, blink: now < blinkUntil }), 0, 0);
+    };
+    draw(0);
+    const tick = now => { if (!wrap.isConnected && shown) return; draw(now); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    wrap.talk = on => { talking = !!on; };
     return wrap;
   }
   // A line of dialogue. Click or press a key to go on (the first press finishes the typing).
@@ -32,11 +45,13 @@ function createUI(G) {
     return new Promise(res => {
       hold();
       const name = id ? (id === 'you' ? G.s.title === 'Sir' || G.s.title === 'Madam' ? 'You' : 'You' : C()[id].short) : (opts.name || '');
-      const body = h('div', { class: 'line' }), box = h('div', { class: 'dbox' + (id ? '' : ' narr') }, id ? h('div', { class: 'who' }, portrait(id, opts.mood), h('div', { class: 'nm' }, name)) : null, body, h('div', { class: 'more' }, '▼'));
+      const face = id ? portrait(id, opts.mood) : null;
+      const body = h('div', { class: 'line' }), box = h('div', { class: 'dbox' + (id ? '' : ' narr') }, id ? h('div', { class: 'who' }, face, h('div', { class: 'nm' }, name)) : null, body, h('div', { class: 'more' }, '▼'));
+      if (face) face.talk(true);
       layer.append(box);
       let i = 0, done = false; const full = String(text);
-      const typer = setInterval(() => { i += 2; body.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(typer); done = true; } }, 16);
-      const next = e => { if (e && e.type === 'keydown' && !['Space', 'Enter', 'KeyE', 'Escape', 'KeyX'].includes(e.code)) return; if (e) e.preventDefault(); if (!done) { clearInterval(typer); body.textContent = full; done = true; return; } cleanup(); res(); };
+      const typer = setInterval(() => { i += 2; body.textContent = full.slice(0, i); if (i >= full.length) { clearInterval(typer); done = true; if (face) face.talk(false); } }, 16);
+      const next = e => { if (e && e.type === 'keydown' && !['Space', 'Enter', 'KeyE', 'Escape', 'KeyX'].includes(e.code)) return; if (e) e.preventDefault(); if (!done) { clearInterval(typer); body.textContent = full; done = true; if (face) face.talk(false); return; } cleanup(); res(); };
       const cleanup = () => { box.remove(); document.removeEventListener('keydown', next, true); release(); };
       setTimeout(() => { box.addEventListener('click', () => next()); document.addEventListener('keydown', next, true); }, 120);
     });

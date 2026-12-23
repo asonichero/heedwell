@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><body style="margin:0;background:#a88a64"><canvas id="c"></canvas>
+<script src="../js/art/pixel.js"></script><script src="../js/art/figure.js"></script><script src="../js/art/poses.js"></script><script src="../js/data/cast.js"></script>
+<script>
+// Dialogue portraits: each of the cast, in each mood (for checking the art). ?ids=a,b&moods=calm,smile&z=2
+const q=new URLSearchParams(location.search), Z=+(q.get('z')||2);
+const ids=q.get('ids')?q.get('ids').split(','):Object.keys(HeedCast.CAST).slice(0,8);
+const moods=(q.get('moods')||'calm,smile,happy,blush,surprised,sad,upset,sulk,hurt,cry').split(',');
+const c=document.getElementById('c');c.width=moods.length*68*Z;c.height=ids.length*68*Z;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ids.forEach((id,r)=>{const L=Object.assign({sex:HeedCast.CAST[id].sex},HeedCast.CAST[id].look);
+ moods.forEach((m,k)=>{x.fillStyle='#c8b08a';x.fillRect(k*68*Z,r*68*Z,64*Z,64*Z);x.drawImage(Poses.bust(L,m,{talk:q.get('talk')==='1'}),k*68*Z,r*68*Z,64*Z,64*Z);});});
+window.done=true;</script></body></html>

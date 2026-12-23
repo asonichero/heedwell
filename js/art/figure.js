@@ -196,6 +196,10 @@ const FACES = {
   grit: { eye: 'shut', mouth: 'grit', brow: 'worry' },
   teary: { eye: 'open', mouth: 'frown', brow: 'worry', tears: 1 },
   defiant: { eye: 'half', mouth: 'flat', brow: 'down' },
+  blush: { eye: 'open', mouth: 'smile', brow: 'worry', blush: 1 },
+  hurt: { eye: 'open', mouth: 'frown', brow: 'worry', blush: 1 },
+  surprised: { eye: 'wide', mouth: 'o', brow: 'up' },
+  sad: { eye: 'half', mouth: 'frown', brow: 'worry' },
   blink: { eye: 'shut', mouth: 'none' },
   sleep: { eye: 'shut', mouth: 'none' },
 };
@@ -223,7 +227,7 @@ function head(C, look, pose, z, gFace, gHair) {
       if (v > ry || v < -ry) return null;
     } else if (Math.abs(u) > w || (u / rx) ** 2 + (v / ry) ** 2 > 1.04) return null;
     const k = (u / rx) * LIGHT[0] * (C.flip ? -1 : 1) + (v / ry) * LIGHT[1];
-    let t = k > 0.5 ? 3 : (k < -0.38 || v > ry - (fineEyes ? 0.55 : 1.2)) ? 1 : 2;
+    let t = k > 0.5 ? 3 : (k < (fineEyes ? -0.62 : -0.38) || v > ry - (fineEyes ? 0.55 : 1.2)) ? 1 : 2;
     if (!side && u > rx - 1.4) t = 1;
     return { m: 'skin', t };
   });
@@ -323,22 +327,23 @@ function features(C, look, F, toHead, box, z, g, side, fine, male) {
     if (fine && !side) for (const cu of eyesAt) {
       const du = u - cu, out = cu < 0 ? -du : du;
       let bv = ev - 2.6 + (F.brow === 'worry' ? -out * 0.45 : F.brow === 'down' ? out * 0.4 : F.brow === 'up' ? -0.5 : 0);
-      bv -= 0.4; if (Math.abs(du) < 1.3 && Math.abs(v - bv + 0.12 * du * du * (cu < 0 ? 1 : 1)) < (male ? 0.36 : 0.22)) return { m: 'hair', t: male ? 0 : 1 };
+      bv -= 0.4; if (Math.abs(du) < 1.3 && Math.abs(v - bv + 0.12 * du * du * (cu < 0 ? 1 : 1)) < (male ? 0.26 : 0.2)) return { m: 'hair', t: 1 };
     }
     // the nose: a shade below and beside it, front-on (fine)
     if (fine && !side && Math.abs(u - 0.55) < 0.35 && Math.abs(v - 3.3) < 0.3) return { m: 'skin', t: 1 };
     if (fine && !side) for (const cu of [99]) {
     }
     // cheeks
+    if (!side && F.blush && Math.abs(Math.abs(u) - 3.1) < 1.1 && Math.abs(v - 3.3) < 0.55 && ((u * 3 + v * 5) | 0) % 2 === 0) return { m: 'lips', t: 2 };
     if (!side && !male && Math.abs(Math.abs(u) - 3.2) < 0.6 && Math.abs(v - 3.4) < 0.4) return { m: 'lips', t: 3 };
     if (F.tears && !side) for (const cu of eyesAt) if (Math.abs(u - cu - (cu < 0 ? -0.6 : 0.6)) < 0.45 && v > ev + 1 && v < ev + 3.2) return { m: 'tear', t: 3 };
     // the mouth
     const mu = side ? 4.0 : 0;
     const du = u - mu, dv = v - mouthV;
     switch (F.mouth) {
-      case 'smile': if (Math.abs(du) < (fine ? 1.4 : 1) && Math.abs(dv + 0.25 * du * du - (fine ? 0.3 : 0)) < 0.45) return { m: 'skin', t: -1 }; break;
-      case 'frown': if (Math.abs(du) < (fine ? 1.3 : 0.9) && Math.abs(dv - 0.3 * du * du + 0.2) < 0.4) return { m: 'skin', t: -1 }; break;
-      case 'flat': if (Math.abs(du) < (fine ? 1.1 : 0.6) && Math.abs(dv) < 0.4) return { m: 'skin', t: -1 }; break;
+      case 'smile': if (Math.abs(du) < (fine ? 1.25 : 1) && Math.abs(dv + 0.25 * du * du - (fine ? 0.3 : 0)) < (fine ? 0.24 : 0.45)) return { m: fine ? 'lips' : 'skin', t: fine ? 0 : -1 }; break;
+      case 'frown': if (Math.abs(du) < (fine ? 1.1 : 0.9) && Math.abs(dv - 0.3 * du * du + 0.2) < (fine ? 0.24 : 0.4)) return { m: fine ? 'lips' : 'skin', t: fine ? 0 : -1 }; break;
+      case 'flat': if (Math.abs(du) < (fine ? 0.9 : 0.6) && Math.abs(dv) < (fine ? 0.22 : 0.4)) return { m: fine ? 'lips' : 'skin', t: fine ? 0 : -1 }; break;
       case 'grit': if (Math.abs(du) < (fine ? 1.4 : 1) && Math.abs(dv) < (fine ? 0.6 : 0.4)) return { m: fine ? 'white' : 'skin', t: fine ? (Math.abs(dv) > 0.3 || Math.abs(du) > 1.1 ? 0 : 2) : -1 }; break;
       case 'open': if (Math.abs(du) < (fine ? 1.1 : 0.7) && dv > -0.5 && dv < (fine ? 1.1 : 0.6)) return { m: 'lips', t: fine && dv > 0.4 ? 0 : 0 }; break;
       case 'o': if ((du / 0.7) ** 2 + ((dv - 0.2) / 0.8) ** 2 < 1) return { m: 'lips', t: 0 }; break;
@@ -512,7 +517,7 @@ function layer(B, look, pose, o) {
   if (side) arm(1, AZ[1] != null ? AZ[1] : 8, g.armN);
   // neck and head
   const hz = pose.headZ != null ? pose.headZ : 10;
-  C.limb(pose.neck, [lerp(pose.neck[0], pose.head[0], 0.55), lerp(pose.neck[1], pose.head[1], 0.55)], 1.4 * (pose.hs || 1) * 1.1, 1.4 * (pose.hs || 1) * 1.1, 'skin', hz - 0.5, g.face, () => 1);
+  C.limb(pose.neck, [lerp(pose.neck[0], pose.head[0], 0.55), lerp(pose.neck[1], pose.head[1], 0.55)], 1.25 * (pose.hs || 1), 1.25 * (pose.hs || 1), 'skin', hz - 0.5, g.face, (fx, fy, t, ex, ey, tone) => (t > 0.62 ? 1 : Math.min(tone, 2)));
   head(C, look, pose, hz, g.face, g.hair);
   if (look.beard) beardOn(C, look, pose, hz + 0.1, g.face);
   return C;

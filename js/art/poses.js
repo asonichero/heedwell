@@ -299,5 +299,29 @@ function top(kind, o) {
   return out;
 }
 
-root.Poses = { scene, top, KINDS, SIZE, drawProps, backdrop };
+// ── The dialogue portrait: head and shoulders, front-on, at the finest build. Its face moves: the mood, a blink, the mouth as they talk ──
+const BUSTS = new Map();
+function bust(look, mood, o) {
+  o = o || {};
+  const base = F.FACES[mood] || F.FACES.calm, talk = !!o.talk, blink = !!o.blink;
+  const name = mood + (talk ? '+t' : '') + (blink ? '+b' : '');
+  if (!F.FACES[name]) F.FACES[name] = Object.assign({}, base, talk ? { mouth: base.mouth === 'grit' || base.mouth === 'o' ? base.mouth : 'open' } : {}, blink && base.eye !== 'shut' && base.eye !== 'shut-up' ? { eye: 'shut' } : {});
+  const key = JSON.stringify(look) + '|' + name + '|' + (o.size || 64);
+  if (BUSTS.has(key)) return BUSTS.get(key);
+  const size = o.size || 64, s = 5, W = size / s, G = F.measures(look, 'close');
+  const headY = W * 0.4, neck = [W / 2, headY + G.headOff * 0.82];
+  const pelvis = [W / 2, neck[1] + G.torso];
+  const pose = F.rig(look, 'close', { view: 'front', pelvis, torso: -Math.PI / 2, tilt: (o.tilt || 0), face: name, W,
+    hands: [[W / 2 - G.sh * 1.4, pelvis[1] + 1], [W / 2 + G.sh * 1.4, pelvis[1] + 1]], handHint: [[-1, 0], [1, 0]], feet: [[W / 2 - 1, pelvis[1] + 12], [W / 2 + 1, pelvis[1] + 12]] });
+  // (the head a touch larger than the body's own, as portraits are drawn, and centred)
+  const k = 1.08; pose.hs *= k; pose.head = [W / 2, headY];
+  const B = F.buffer(size, size);
+  F.layer(B, look, pose, { s, W });
+  const fig = B.resolve({ rim: 2 });
+  BUSTS.set(key, fig.canvas ? fig.canvas() : fig);
+  if (BUSTS.size > 400) BUSTS.delete(BUSTS.keys().next().value);
+  return BUSTS.get(key);
+}
+
+root.Poses = { scene, top, bust, KINDS, SIZE, drawProps, backdrop };
 })(typeof window !== 'undefined' ? window : globalThis);

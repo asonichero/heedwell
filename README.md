@@ -43,7 +43,7 @@ When a resident with the authority deals with someone (the Watcher on the night 
 
 ## How it's made
 
-- `js/art/`: everything is painted in code at load: terrain, trees and props, buildings, furniture and the dialogue portraits. People are drawn by one figure renderer (`figure.js`): a rig (pelvis, torso, head, two-bone limbs) painted into a buffer of materials and tones, outlined and shaded the way the village is. It makes the 16×32 walking sprites and, at finer builds, every pose a spanking, corner time, lines or being held after needs (`poses.js`), side-on and from above.
+- `js/art/`: everything is painted in code at load: terrain, trees and props, buildings and furniture. People are drawn by one figure renderer (`figure.js`): a rig (pelvis, torso, head, two-bone limbs) painted into a buffer of materials and tones, outlined and shaded the way the village is. It makes the 16×32 walking sprites and, at finer builds, every pose a spanking, corner time, lines or being held after needs (`poses.js`), side-on and from above, and the dialogue portraits: head and shoulders at the finest build, wearing their mood, blinking, and moving their mouth as their line types out.
 - `js/data/`: the 24 residents (`cast.js`) and the roles, houses, incidents and answers (`world.js`).
 - `js/map/`: the village (`village.js`) and the rooms behind every door (`interiors.js`).
 - `js/sim/sim.js`: the simulation. Its state is plain JSON, so it saves and can be tested in Node.
