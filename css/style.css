@@ -116,3 +116,4 @@ body.staged #hud, body.staged #prompt, body.staged #pad, body.staged #btn-act { 
   .dbox { min-height: 120px; padding: 10px 12px; } .portrait { width: 84px; height: 84px; } .dbox .line { font-size: 17px; }
 }
 @media (max-width: 560px) { .dbox .who { display: none; } .card .portrait { display: none; } }
+@media (max-height: 500px) { #hud .clock { min-width: 120px; padding: 3px 10px; } #hud-time { font-size: 18px; } #hud-day { font-size: 12px; } #hud .tools button { width: 32px; height: 32px; font-size: 15px; } #hud .coin { font-size: 15px; } }

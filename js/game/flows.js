@@ -258,7 +258,7 @@ function createFlows(G) {
     if (!rk) { H.declineLetter(S, id); return; }
     H.takeIn(S, id, rk);
     await UI.say(id, 'Yes. Thank you. I’ll sign it.', { mood: 'smile' });
-    await UI.say(null, c.short + ' signs a charter: the word is “' + c.word + '”. They’ll come with the carrier tomorrow and start straight away.');
+    await UI.say(null, c.short + ' signs a charter: the word is “' + c.word + '”. They move in today and start straight away.');
     G.world.ensure(id); G.world.place(G.world.actors[id]);
   }
 
