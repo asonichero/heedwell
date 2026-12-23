@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><body style="margin:0;background:#222"><canvas id="c"></canvas>
+<script src="../js/art/pixel.js"></script><script src="../js/art/terrain.js"></script><script src="../js/art/props.js"></script><script src="../js/art/buildings.js"></script><script src="../js/map/village.js"></script>
+<script>
+const Z=+(new URLSearchParams(location.search).get('z')||0.75), V=Village.build(), c=document.getElementById('c');
+const sx=+(new URLSearchParams(location.search).get('x')||0), sy=+(new URLSearchParams(location.search).get('y')||0);
+c.width=innerWidth;c.height=innerHeight;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.scale(Z,Z);x.translate(-sx*16,-sy*16);
+x.drawImage(Terrain.paint(V.grid,V.W,V.H,3).canvas(),0,0);
+const items=[];
+for(const o of V.objects){const s=Props.make(o.kind,o.variant);items.push({y:o.y,draw:()=>{if(s.shadow){x.fillStyle='rgba(20,30,20,.25)';x.beginPath();x.ellipse(o.x,o.y,s.shadow.rx,s.shadow.ry,0,0,7);x.fill();}x.drawImage(s.img,o.x-s.ox,o.y-s.oy);}});}
+for(const b of V.buildings){const s=Buildings.make(b.spec);const bx=b.tx*16,by=(b.ty+b.d)*16;items.push({y:by-1,draw:()=>x.drawImage(s.img,bx-s.ox,by-s.oy)});}
+items.sort((a,b)=>a.y-b.y).forEach(i=>i.draw());
+window.done=true;</script></body></html>

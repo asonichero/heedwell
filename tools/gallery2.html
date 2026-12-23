@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><body style="margin:0;background:#222"><canvas id="c"></canvas>
+<script src="../js/art/pixel.js"></script><script src="../js/art/terrain.js"></script><script src="../js/art/props.js"></script><script src="../js/art/buildings.js"></script>
+<script>
+const W=32,H=19,g=[];for(let y=0;y<H;y++){let r='';for(let x=0;x<W;x++)r+=(y>=16&&y<=17)?'d':'g';g.push(r);}
+const Z=3,c=document.getElementById('c');c.width=W*16*Z;c.height=H*16*Z;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+x.drawImage(Terrain.paint(g,W,H,3).canvas(),0,0,W*16*Z,H*16*Z);
+const put=(b,tx,ty)=>{x.drawImage(b.img,(tx*16-b.ox)*Z,(ty*16-b.oy)*Z,b.w*Z,b.h*Z);};
+const cot=Buildings.make({w:6,d:3,wall:'frame',roof:'thatch',doors:[{at:1}],windows:[{at:3,shutters:'#4a6a3a',box:1},{at:4,dx:6,shutters:'#4a6a3a'}],chimneys:[4]});
+put(cot,1,8);
+const inn=Buildings.make({w:9,d:4,wall:'frame',roof:'thatch',wallH:50,roofH:46,doors:[{at:4,kind:'double',colour:'#3e5a3a'}],windows:[{at:1,y:28},{at:2,y:28},{at:6,y:28},{at:7,y:28}],upper:[{at:1},{at:3},{at:5},{at:7}],chimneys:[1,7],sign:{at:3,kind:'inn'},seed:3});
+put(inn,9,8);
+const forge=Buildings.make({w:6,d:3,wall:'stone',roof:'slate',doors:[],hearth:{at:0,w:4},windows:[{at:4,dx:4}],chimneys:[1],sign:{at:4,kind:'forge'},seed:5});
+put(forge,20,8);
+const manor=Buildings.make({w:12,d:5,wall:'ashlar',roof:'slate',wallH:56,roofH:52,hip:14,doors:[{at:5,kind:'arched',colour:'#4a2a20'}],windows:[{at:1,y:30,h:14},{at:3,y:30,h:14},{at:7,y:30,h:14},{at:9,y:30,h:14},{at:10,y:30,h:14}],upper:[{at:1,h:12},{at:3,h:12},{at:5,h:12},{at:7,h:12},{at:9,h:12},{at:10,h:12}],chimneys:[1,10],seed:7});
+put(manor,1,17);
+const bak=Buildings.make({w:6,d:3,wall:'frame',roof:'tile',doors:[{at:2,colour:'#8a3a2a'}],windows:[{at:0,box:1},{at:4,box:1}],chimneys:[5],sign:{at:3,kind:'bakery'},seed:9});
+put(bak,15,17);
+const st=Buildings.make({w:5,d:3,wall:'stone',roof:'thatch',doors:[{at:3,colour:'#5a4a3a'}],windows:[{at:1,shutters:'#6a3a2a'}],chimneys:[0],seed:11});
+put(st,23,17);
+x.drawImage(Buildings.wheel(0),(28*16)*Z,(14*16)*Z,40*Z,44*Z);
+window.done=true;
+</script></body></html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2a1c14">
+<meta name="description" content="Heedwell: a manor village of fairytale folk, all adults, each with a charter and a stop word. A village game about fair discipline.">
+<title>Heedwell</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="stage"></div>
+<div id="stagedock"></div>
+<div id="fade"></div>
+
+<header id="hud">
+  <div class="clock"><div id="hud-day"></div><div id="hud-time"></div></div>
+  <div class="place" id="hud-place"></div>
+  <div class="coin"><span class="cn">◉</span> <b id="hud-coin">0</b></div>
+  <div class="tools"><button id="btn-study" title="Your study (M)">✎</button><button id="btn-sound" title="Sound">♪</button></div>
+</header>
+<div id="prompt" hidden></div>
+<div id="toasts"></div>
+
+<div id="pad" aria-hidden="true">
+  <button data-pad="ArrowUp" class="u">▲</button><button data-pad="ArrowLeft" class="l">◀</button><button data-pad="ArrowRight" class="r">▶</button><button data-pad="ArrowDown" class="d">▼</button>
+</div>
+<button id="btn-act" aria-label="Talk or use">E</button>
+
+<div id="ui"></div>
+
+<!-- the 3D scene: three.js r128 and birchwood's Starlight engine -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="engine/starlight-engine.js"></script>
+<script src="engine/room.js"></script>
+<script src="engine/poses.js"></script>
+<script src="engine/edits.js"></script>
+<script src="engine/scene.js"></script>
+<!-- the pixel art, painted at load -->
+<script src="js/art/pixel.js"></script>
+<script src="js/art/terrain.js"></script>
+<script src="js/art/props.js"></script>
+<script src="js/art/buildings.js"></script>
+<script src="js/art/furniture.js"></script>
+<script src="js/art/sprites.js"></script>
+<script src="js/art/portraits.js"></script>
+<!-- the village and the people in it -->
+<script src="js/data/cast.js"></script>
+<script src="js/data/world.js"></script>
+<script src="js/map/village.js"></script>
+<script src="js/map/interiors.js"></script>
+<script src="js/sim/sim.js"></script>
+<script src="js/keepers.js"></script>
+<script src="js/bodies.js"></script>
+<!-- the game -->
+<script src="js/game/maps.js"></script>
+<script src="js/game/world.js"></script>
+<script src="js/game/render.js"></script>
+<script src="js/game/ui.js"></script>
+<script src="js/game/scene.js"></script>
+<script src="js/game/flows.js"></script>
+<script src="js/game/main.js"></script>
+</body>
+</html>

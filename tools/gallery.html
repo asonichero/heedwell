@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><body style="margin:0;background:#222"><canvas id="c"></canvas>
+<script src="../js/art/pixel.js"></script><script src="../js/art/terrain.js"></script><script src="../js/art/props.js"></script>
+<script src="../js/art/buildings.js" onerror="0"></script><script src="../js/art/sprites.js" onerror="0"></script><script src="../js/art/portraits.js" onerror="0"></script>
+<script>
+const W=30,H=18, g=[];
+for(let y=0;y<H;y++){let row='';for(let x=0;x<W;x++){let k='g';if(x>=3&&x<=27&&y>=7&&y<=8)k='d';if(x>=13&&x<=14&&y<7)k='d';if((x-22)**2/16+(y-14)**2/6<1)k='w';if(x<6&&y>10)k='m';if(x>16&&x<22&&y<5)k='c';if(x>8&&x<12&&y>11)k='p';if(x>24&&y<5)k='f';row+=k;}g.push(row);}
+const Z=3,c=document.getElementById('c');c.width=W*16*Z;c.height=H*16*Z;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+const t=Terrain.paint(g,W,H,3);x.drawImage(t.canvas(),0,0,W*16*Z,H*16*Z);
+const put=(s,tx,ty)=>{ if(s.shadow){x.fillStyle='rgba(20,30,20,.28)';x.beginPath();x.ellipse(tx*Z,ty*Z,s.shadow.rx*Z,s.shadow.ry*Z,0,0,7);x.fill();} x.drawImage(s.img,(tx-s.ox)*Z,(ty-s.oy)*Z,s.w*Z,s.h*Z);};
+const items=[['oak',0,40,90],['oak',1,90,70],['apple',0,150,80],['lime',0,230,100],['pine',0,300,70],['pine',1,330,80],['birch',0,370,70],['bush',0,400,60],['bush',1,420,70],['well',0,60,200],['bell',0,110,200],['stocks',0,150,200],['bench',0,190,200],['barrel',0,215,200],['crate',0,232,200],['haystack',0,270,200],['lantern',0,295,200],['signpost',0,315,200],['gate',0,350,200],['cart',0,400,200],['tub',0,430,200],['scarecrow',0,455,200],['woodpile',0,40,250],['duckhouse',0,350,240],['reeds',0,300,240],['rock',0,270,240]];
+for(const [k,v,a,b] of items) put(Props.make(k,v),a,b);
+for(let i=0;i<6;i++){put(Props.make('hurdle','h'),20+i*16,280);put(Props.make('picket','h'),130+i*16,280);put(Props.make('wall','h'),240+i*16,280);put(Props.make('hedge',10),360+i*16,280);}
+['sheep','cow','duck','goose','hen'].forEach((k,i)=>{const a=Props.animal(k,0);x.drawImage(a.canvas(),(40+i*30)*Z,150*Z,a.w*Z,a.h*Z);});
+window.done=true;
+</script></body></html>

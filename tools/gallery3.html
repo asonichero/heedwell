@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><body style="margin:0;background:#6a9a48"><canvas id="c"></canvas>
+<script src="../js/art/pixel.js"></script><script src="../js/art/sprites.js"></script><script src="../js/data/cast.js"></script>
+<script>
+const ids=Object.keys(HeedCast.CAST),Z=4,c=document.getElementById('c');c.width=12*20*Z+40;c.height=2*140*Z/1;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+ids.forEach((id,n)=>{const L=Object.assign({sex:HeedCast.CAST[id].sex},HeedCast.CAST[id].look);const s=Sprites.sheet(L);const col=n%12,row=Math.floor(n/12);
+ for(let d=0;d<4;d++){ x.drawImage(s.img,0,d*32,16,32,(col*20)*Z,(row*140+d*34)*Z,16*Z,32*Z);} });
+window.done=true;</script></body></html>
