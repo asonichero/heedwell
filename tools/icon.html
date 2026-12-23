@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><body style="margin:0;background:transparent"><canvas id="c"></canvas>
+<script src="../js/art/pixel.js"></script><script src="../js/art/props.js"></script><script src="../js/art/buildings.js"></script>
+<script>
+// the app icon: a thatched cottage on a round of turf, at whole-pixel scale
+const N = +(location.hash.slice(1) || 512), c = document.getElementById('c'); c.width = c.height = N;
+const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+const g = x.createRadialGradient(N/2, N*0.45, N*0.1, N/2, N/2, N*0.7); g.addColorStop(0, '#9cc96a'); g.addColorStop(1, '#4f7d34');
+x.fillStyle = '#2a1c14'; x.fillRect(0, 0, N, N); x.fillStyle = g; x.beginPath(); x.arc(N/2, N/2, N*0.47, 0, 7); x.fill();
+const b = Buildings.make({ w: 4, d: 3, wall: 'frame', roof: 'thatch', seed: 21, doors: [{ at: 1, colour: '#8a3a2a' }], windows: [{ at: 3, shutters: '#4a6a3a', box: 1 }], chimneys: [3] });
+const s = Math.floor(N * 0.8 / b.img.width); x.drawImage(b.img, Math.round((N - b.img.width * s) / 2), Math.round((N - b.img.height * s) / 2 + N * 0.02), b.img.width * s, b.img.height * s);
+window.done = true;
+</script></body></html>
