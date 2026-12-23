@@ -15,7 +15,7 @@ function createWorld(G) {
   const actors = {};
   function ensure(id) {
     if (actors[id]) return actors[id];
-    const a = actors[id] = { id, map: 'village', x: 0, y: 0, dir: 'down', step: 0, path: [], goal: null, want: null, sheet: root.Sprites.sheet(lookFor(id)), doing: 'home', placed: false };
+    const a = actors[id] = { id, map: 'village', x: 0, y: 0, dir: 'down', step: 0, path: [], goal: null, want: null, sheet: root.Figure.sheet(lookFor(id)), doing: 'home', placed: false };
     place(a);
     return a;
   }
@@ -41,7 +41,7 @@ function createWorld(G) {
     const g = resolve(a.id, H.whereIs(G.s, a.id)); if (!g) return;
     a.map = g.map; const c = centre(g.tx, g.ty); a.x = c.x; a.y = c.y; a.path = []; a.goal = g; a.want = g; a.doing = g.doing; a.dir = 'down'; a.placed = true;
   }
-  function placeAll() { for (const id of Object.keys(G.s.residents)) { ensure(id); place(actors[id]); } for (const id of Object.keys(actors)) if (!G.s.residents[id]) delete actors[id]; }
+  function placeAll() { for (const id of Object.keys(G.s.residents)) { ensure(id); const a = actors[id]; a.pinned = false; a.pose = null; a.hidden = false; place(a); } for (const id of Object.keys(actors)) if (!G.s.residents[id]) delete actors[id]; }
 
   // The next leg toward where they want to be: within one map, a path; across maps, to the door first.
   function plan(a) {
@@ -88,14 +88,15 @@ function createWorld(G) {
     if (G.s.min !== lastMin) {
       lastMin = G.s.min;
       for (const id of Object.keys(G.s.residents)) {
-        const a = ensure(id), w = H.whereIs(G.s, id), g = resolve(id, w);
+        const a0 = ensure(id); if (a0.pinned || a0.pose) continue;
+        const a = a0, w = H.whereIs(G.s, id), g = resolve(id, w);
         if (!g) continue;
         a.doing = g.doing; a.inc = w.inc || null;
         if (!a.want || g.map !== a.want.map || g.tx !== a.want.tx || g.ty !== a.want.ty) { a.want = g; a.path = []; a.replanAt = 0; }
       }
       for (const id of Object.keys(actors)) if (!G.s.residents[id]) delete actors[id];
     }
-    for (const a of Object.values(actors)) stepActor(a, dt);
+    for (const a of Object.values(actors)) if (!a.pinned && !a.pose) stepActor(a, dt);
     animals.forEach(an => an.update(dt));
   }
 
@@ -124,7 +125,7 @@ function createWorld(G) {
     const events = H.advance(G.s, whole);
     return events;
   }
-  return { actors, animals, update, placeAll, place, ensure, tick, resolve, lookFor };
+  return { actors, animals, update, placeAll, place, ensure, tick, resolve, lookFor, stepActor };
 }
 root.HeedWorld2 = { createWorld, lookFor, T, MIN_PER_SEC };
 })(window);

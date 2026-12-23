@@ -511,8 +511,8 @@ function hourTick(s) {
   const watcher = Object.values(s.residents).find(r => r.role === 'watcher');
   if (watcher && s.min >= CURFEW && s.min <= CURFEW + 180) for (const i of s.incidents) if (i.status === 'open' && i.type === 'curfew-inn' && i.who !== watcher.id && !i.watcherSaw && rand(s) < 0.5) {
     i.watcherSaw = true;
-    if (authorityOver(s, watcher.id, i.who, 'night')) { i.status = 'dealt'; i.dealt = { by: watcher.id, answer: 'spanking', day: s.day }; s.reports.push({ day: s.day + 1, text: C[watcher.id].short + ' caught ' + C[i.who].short + ' out after curfew and dealt with it on the spot, as the night clause allows.', id: i.id }); }
-    else if (C[watcher.id].quirk && C[watcher.id].quirk.takesCharge && rand(s) < 0.25) { i.status = 'dealt'; i.dealt = { by: watcher.id, answer: 'spanking', day: s.day, unauthorised: true }; const v = s.residents[i.who]; bump(s, i.who, 'res', 1, 'overstep'); if (v) v.inner.trust = clamp(v.inner.trust - 0.5, 0, 10); makeIncident(s, watcher.id, 'overstep', { owner: i.who }); }
+    if (authorityOver(s, watcher.id, i.who, 'night')) { i.status = 'dealt'; i.dealt = { by: watcher.id, answer: 'spanking', day: s.day }; events.push({ kind: 'dealt', inc: i, by: watcher.id }); s.reports.push({ day: s.day + 1, text: C[watcher.id].short + ' caught ' + C[i.who].short + ' out after curfew and dealt with it on the spot, as the night clause allows.', id: i.id }); }
+    else if (C[watcher.id].quirk && C[watcher.id].quirk.takesCharge && rand(s) < 0.25) { i.status = 'dealt'; i.dealt = { by: watcher.id, answer: 'spanking', day: s.day, unauthorised: true }; events.push({ kind: 'dealt', inc: i, by: watcher.id }); const v = s.residents[i.who]; bump(s, i.who, 'res', 1, 'overstep'); if (v) v.inner.trust = clamp(v.inner.trust - 0.5, 0, 10); makeIncident(s, watcher.id, 'overstep', { owner: i.who }); }
     else s.reports.push({ day: s.day + 1, text: C[watcher.id].short + ' saw ' + C[i.who].short + ' out after curfew last night.', id: i.id });
   }
   expire(s);

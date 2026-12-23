@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><body style="margin:0;background:#6b4a32"><canvas id="c"></canvas>
+<script src="../js/art/pixel.js"></script><script src="../js/art/figure.js"></script><script src="../js/art/poses.js"></script><script src="../js/data/cast.js"></script>
+<script>
+// The poses, at 1x (zoomed) and at the close view's scale (for checking the art)
+const q=new URLSearchParams(location.search), Z=+(q.get('z')||5), S=+(q.get('s')||1), who=q.get('who')||'marigold';
+const g={ sex:'f', skin:'#e6c6a8', hair:'#6a5a52', hairStyle:'chignon', eyes:'#5a4a3a', lips:'#a86a6a', top:'#5c3a56', bottom:'#4a3442', kind:'dress', shoes:'#1c1618' };
+const L=id=>Object.assign({sex:HeedCast.CAST[id].sex},HeedCast.CAST[id].look);
+const kinds=(q.get('k')||'lap,case,chair,head,corner,lines,held,rub').split(',');
+const states=[{arm:1,squirm:0,face:'calm',hold:'hairbrush'},{arm:0,squirm:0.8,kick:1.6,face:'wince',lift:1,clothes:{down:true},red:0.5},{arm:0.3,squirm:0.4,kick:0.5,face:'cry',clothes:{up:true,bare:true},red:0.9}];
+const c=document.getElementById('c'); c.width=1800; c.height=2000; const x=c.getContext('2d'); x.imageSmoothingEnabled=false;
+let y=4; for(const k of kinds){ let X=4, hmax=0; for(const st of states){ const r=Poses.scene(k,{giver:g,who:L(who),st,s:S,build:S>1?'close':'scene',prop:S>1,backdrop:S>1}); x.drawImage(r.canvas,X,y,r.canvas.width*Z,r.canvas.height*Z); X+=r.canvas.width*Z+8; hmax=Math.max(hmax,r.canvas.height*Z);} y+=hmax+8; }
+window.done=true;</script></body></html>
+<script>
+if(q.get('top')){ const x=document.getElementById('c').getContext('2d'); x.fillStyle='#333'; x.fillRect(0,0,1800,2000); let X=4;
+ for(const k of ['lap','case']) for(const st of states){ const r=Poses.top(k,{giver:g,who:L(who),st,s:S}); x.drawImage(r.canvas,X,4,r.canvas.width*Z,r.canvas.height*Z); X+=r.canvas.width*Z+8; } }
+</script>

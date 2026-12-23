@@ -24,13 +24,30 @@ Fair answers settle them over the weeks. Unfair ones make them resentful, and th
 
 The clock runs at two game minutes a second while you walk, and stops while you talk. The week runs First day, Second day, Third day, Carrier's day, Fifth day, Baking day, Lay day. The bell rings at half past nine and curfew is at ten.
 
+## Discipline, in the world
+
+Everything happens where you are, in the village's own pixels. Once you decide on a spanking, the two of you walk to the nearest place it can happen. That's a chair, stool, settle or bench for across your lap, a table or bench to bend over, or a chair to put their hands on. If none is near, it's hands on head where you stand. There it plays out as an animation, and anyone else in the room turns to watch.
+
+When it's yours, a close view opens: side-on by default, from above if you press C or the Camera button. From there you control everything:
+
+- one smack (Space) or a steady run (R)
+- softer or harder (↑ ↓), slower or faster (← →)
+- what you use: an implement unlocks once they're warm enough for it
+- what's lowered
+- what to do when their hand comes back to cover
+- "That's enough" (Esc)
+
+The meter shows how much they're feeling it, the band this breach needs, and the line where it becomes too much. They can always say their word.
+
+When a resident with the authority deals with someone (the Watcher on the night round), it plays out in the world too. Walk up and press E to look closer. Corner time, lines and being held after are also played out where they happen.
+
 ## How it's made
 
-- `js/art/`: everything is painted in code at load: terrain, trees and props, buildings, furniture, the 16×32 walking sprites and the dialogue portraits.
+- `js/art/`: everything is painted in code at load: terrain, trees and props, buildings, furniture and the dialogue portraits. People are drawn by one figure renderer (`figure.js`): a rig (pelvis, torso, head, two-bone limbs) painted into a buffer of materials and tones, outlined and shaded the way the village is. It makes the 16×32 walking sprites and, at finer builds, every pose a spanking, corner time, lines or being held after needs (`poses.js`), side-on and from above.
 - `js/data/`: the 24 residents (`cast.js`) and the roles, houses, incidents and answers (`world.js`).
 - `js/map/`: the village (`village.js`) and the rooms behind every door (`interiors.js`).
 - `js/sim/sim.js`: the simulation. Its state is plain JSON, so it saves and can be tested in Node.
-- `js/game/`: the game itself: maps and pathfinding, residents walking their routines, the renderer, the UI, the flows (talk, hearing, aftercare, study, sleep) and the 3D scene.
-- `engine/`: birchwood's Starlight engine (three.js), used for the spanking and the moments after.
+- `js/engine/`: the correction engine and pain model (from Subbi), the sounds, and `terms.js`, which turns a resident's charter and feelings into the engine's terms.
+- `js/game/`: the game itself: maps and pathfinding, residents walking their routines, the renderer, the UI, the flows (talk, hearing, aftercare, study, sleep), discipline in the world (`discipline.js`) and the close view (`close.js`).
 
 Run the tests with `npm test`. Art previews are in `tools/`; `node tools/shot.js <page> <out.png>` screenshots one.

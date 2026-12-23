@@ -88,24 +88,6 @@ select { font-size: 14px; max-width: 280px; }
 .item.incident { color: var(--red); } .item.warn { color: #8a4a1a; } .item.good { color: var(--green); }
 .big { font-size: 20px; } .neg { color: var(--red); } .pos { color: var(--green); }
 
-/* the 3D scene */
-#stage { position: fixed; inset: 0; display: none; z-index: 8; background: #120d08; }
-#stagedock { position: fixed; right: 14px; bottom: 14px; z-index: 9; display: none; }
-body.staged #stage, body.staged #stagedock { display: block; }
-body.staged #hud, body.staged #prompt, body.staged #pad, body.staged #btn-act { display: none; }
-.scard { width: min(340px, calc(100vw - 28px)); background: var(--paper); border: 5px solid var(--wood); border-radius: 10px; padding: 12px 14px; box-shadow: 0 5px 0 var(--wood-d); display: flex; flex-direction: column; gap: 8px; }
-.scard.cap { width: min(520px, calc(100vw - 28px)); }
-.sname { font-weight: bold; font-size: 18px; } .sname small { font-weight: normal; color: var(--muted); }
-.meter { position: relative; height: 18px; background: #e0cca0; border: 2px solid var(--wood); border-radius: 4px; overflow: hidden; }
-.meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #6b9e5a; transition: width .1s; }
-.meter .want { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, rgba(58,36,24,.22) 0 4px, rgba(58,36,24,.1) 4px 8px); z-index: 1; }
-.meter .edge { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; z-index: 2; box-shadow: 0 0 2px #000; }
-.rd { font-size: 15px; } .hint { font-size: 13px; color: var(--muted); } .saying { font-style: italic; color: var(--red); min-height: 1em; }
-.srow { display: flex; gap: 6px; flex-wrap: wrap; }
-.scard button { background: var(--paper-d); border: 2px solid var(--wood-l); border-radius: 5px; padding: 5px 10px; flex: 1; }
-.scard button.big { font-size: 20px; font-weight: bold; }
-.scard button.primary { background: var(--wood); color: var(--paper); border-color: var(--wood-d); }
-
 /* touch */
 #pad, #btn-act { display: none; }
 @media (pointer: coarse) {
@@ -117,3 +99,21 @@ body.staged #hud, body.staged #prompt, body.staged #pad, body.staged #btn-act { 
 }
 @media (max-width: 560px) { .dbox .who { display: none; } .card .portrait { display: none; } }
 @media (max-height: 500px) { #hud .clock { min-width: 120px; padding: 3px 10px; } #hud-time { font-size: 18px; } #hud-day { font-size: 12px; } #hud .tools button { width: 32px; height: 32px; font-size: 15px; } #hud .coin { font-size: 15px; } }
+
+/* the close view: a spanking seen nearer, in the village's own pixels */
+.closeview { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(820px, calc(100vw - 20px)); max-height: calc(100vh - 20px); display: flex; flex-direction: column; gap: 8px;
+  background: var(--paper); border: 6px solid var(--wood); border-radius: 10px; box-shadow: inset 0 0 0 3px var(--wood-l), 0 5px 0 var(--wood-d), 0 8px 28px rgba(0,0,0,.5); padding: 10px 14px; }
+.closeview .cv-head { display: flex; align-items: center; gap: 8px; }
+.closeview .cv-title { flex: 1; font-weight: bold; }
+.closeview .cv-stage { background: #2a1c14; border: 3px solid var(--wood-d); border-radius: 4px; display: flex; justify-content: center; align-items: center; min-height: 160px; overflow: hidden; }
+.closeview .cv-stage canvas { image-rendering: pixelated; width: 100%; max-height: 58vh; object-fit: contain; }
+.closeview .cv-cap { min-height: 1.4em; font-style: italic; font-size: 17px; }
+.closeview .cv-cap.you { color: #2a4a7a; } .closeview .cv-cap.warn { color: var(--red); font-style: normal; }
+.closeview .cv-meter { position: relative; height: 12px; background: var(--paper-d); border: 2px solid var(--wood); border-radius: 4px; overflow: hidden; }
+.closeview .cv-meter .band { position: absolute; top: 0; bottom: 0; background: rgba(74, 122, 58, .35); }
+.closeview .cv-meter .harsh { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--red); }
+.closeview .cv-meter b { position: absolute; left: 0; top: 2px; bottom: 2px; background: #c0603a; transition: width .15s; }
+.closeview .cv-bar { display: flex; flex-direction: column; gap: 6px; }
+.closeview .cv-bar .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.closeview .cv-bar .sep { width: 10px; }
+.closeview.watch .cv-meter { display: none; }

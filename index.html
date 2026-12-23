@@ -13,8 +13,6 @@
 </head>
 <body>
 <canvas id="view"></canvas>
-<div id="stage"></div>
-<div id="stagedock"></div>
 <div id="fade"></div>
 
 <header id="hud">
@@ -33,21 +31,14 @@
 
 <div id="ui"></div>
 
-<!-- the 3D scene: three.js r128 and birchwood's Starlight engine -->
-<script src="vendor/three.min.js"></script>
-<script src="vendor/OrbitControls.js"></script>
-<script src="engine/starlight-engine.js"></script>
-<script src="engine/room.js"></script>
-<script src="engine/poses.js"></script>
-<script src="engine/edits.js"></script>
-<script src="engine/scene.js"></script>
 <!-- the pixel art, painted at load -->
 <script src="js/art/pixel.js"></script>
 <script src="js/art/terrain.js"></script>
 <script src="js/art/props.js"></script>
 <script src="js/art/buildings.js"></script>
 <script src="js/art/furniture.js"></script>
-<script src="js/art/sprites.js"></script>
+<script src="js/art/figure.js"></script>
+<script src="js/art/poses.js"></script>
 <script src="js/art/portraits.js"></script>
 <!-- the village and the people in it -->
 <script src="js/data/cast.js"></script>
@@ -55,14 +46,20 @@
 <script src="js/map/village.js"></script>
 <script src="js/map/interiors.js"></script>
 <script src="js/sim/sim.js"></script>
-<script src="js/keepers.js"></script>
-<script src="js/bodies.js"></script>
+<!-- discipline: the pain model and the correction engine (from Subbi), and the terms between them and the village -->
+<script src="js/engine/rng.js"></script>
+<script src="js/engine/pain.js"></script>
+<script src="js/engine/correction.js"></script>
+<script src="js/engine/sound.js"></script>
+<script src="js/engine/terms.js"></script>
+<script src="js/data/voice.js"></script>
 <!-- the game -->
 <script src="js/game/maps.js"></script>
 <script src="js/game/world.js"></script>
 <script src="js/game/render.js"></script>
 <script src="js/game/ui.js"></script>
-<script src="js/game/scene.js"></script>
+<script src="js/game/discipline.js"></script>
+<script src="js/game/close.js"></script>
 <script src="js/game/flows.js"></script>
 <script src="js/game/main.js"></script>
 </body>

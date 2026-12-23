@@ -7,7 +7,6 @@ const C = CAST.CAST;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const STAT_ORDER = ['wil', 'att', 'res', 'sat', 'val', 'com'];
-const ENGINE_IMPL = { hand: 'hand', hairbrush: 'hairbrush', spoon: 'hairbrush', paddle: 'paddle', belt: 'rod' };
 const POSITIONS = [['lap', 'Across your lap'], ['case', 'Over the table'], ['chair', 'Hands on the chair'], ['head', 'Hands on head']];
 
 function createFlows(G) {
@@ -101,7 +100,7 @@ function createFlows(G) {
     if (answer === 'spanking') {
       const set = await sceneSetup(target, inc); if (!set) { inc.status = 'known'; return; }
       Object.assign(d, { followons: set.followons, witnessed: set.witnessed });
-      const res = await G.scene.run(target, set, inc);
+      const res = await G.discipline.perform({ by: 'you', who: target, position: set.position, implement: set.implement, clothes: set.clothes, inc });
       Object.assign(d, { peak: res.peak, tooHarsh: res.tooHarsh, heldBack: res.heldBack, word: res.word });
       if (res.word) {
         const call = H.callWord(S, target);
@@ -118,9 +117,10 @@ function createFlows(G) {
     if (answer !== 'letgo') await UI.say(target, pick(C[target].lines.after), { mood: result.fit === 'harsh' || result.fit === 'nothing' ? 'sulk' : 'upset' });
     await outcome(result);
     if (answer === 'spanking' && S.residents[target]) {
-      if (d.followons.includes('corner')) { await G.scene.tableau('corner', target, 'Corner time. ' + name(target) + ' stands with ' + their(target) + ' nose to the wall.'); }
+      if (d.followons.includes('corner')) { await G.discipline.corner(target, 20, 'head'); await UI.say(null, 'Corner time. ' + name(target) + ' stands with ' + their(target) + ' nose to the wall, hands on ' + their(target) + ' head: twenty minutes.'); }
+      else if (d.followons.includes('lines')) { await G.discipline.lines(target, 40); await UI.say(null, name(target) + ' sits down to ' + their(target) + ' lines.'); }
       const now = await UI.choose('They’ll need seeing to.', [{ label: 'See to ' + them(target) + ' now.', value: true }, { label: 'Later (before bed).', value: false }]);
-      if (now) await aftercareFlow(target);
+      if (now) { const a = G.world.actors[target]; if (a && a.pose) { a.pose = null; a.pinned = false; a.want = null; } await aftercareFlow(target); }
     }
   }
   async function outcome(res) {
@@ -134,20 +134,22 @@ function createFlows(G) {
     const impls = S.implements.filter(k => ch.implements.includes(k));
     const want = H.deserved(S, inc);
     return new Promise(res => {
-      const st = { implement: impls[0] || 'hand', position: 'lap', followons: [], witnessed: false };
+      const st = { implement: impls[0] || 'hand', position: 'lap', clothes: 'over', followons: [], witnessed: false };
       const near = Object.keys(S.residents).filter(o => o !== id && G.world.actors[o] && G.world.actors[o].map === G.player.map);
       const p = UI.panel('A spanking: ' + C[id].name, api => {
         const draw = () => api.set(
           h('p', { class: 'muted' }, 'What it needs, by your judgement of the breach and of ' + them(id) + ': ', h('b', {}, want.answer === 'spanking' ? H.BANDS[want.band] : 'less than this'), '. Where you stop is what counts.'),
           h('h3', {}, 'With'), h('div', { class: 'chips' }, Object.keys(W.IMPLEMENTS).map(k => h('button', { class: 'chip' + (st.implement === k ? ' on' : ''), disabled: !impls.includes(k), title: !S.implements.includes(k) ? 'You don’t have one' : !ch.implements.includes(k) ? 'Not in their charter' : null, onclick: () => { st.implement = k; draw(); } }, W.IMPLEMENTS[k]))),
           h('h3', {}, 'How'), h('div', { class: 'chips' }, POSITIONS.map(([k, l]) => h('button', { class: 'chip' + (st.position === k ? ' on' : ''), onclick: () => { st.position = k; draw(); } }, l))),
+          h('h3', {}, 'Over or under'), h('div', { class: 'chips' }, [['over', 'Over their clothes'], ['lowered', 'Clothes lowered'], ['bare', 'Bare']].map(([k, l]) => h('button', { class: 'chip' + (st.clothes === k ? ' on' : ''), disabled: k === 'bare' && !ch.bare, title: k === 'bare' && !ch.bare ? 'Not in their charter' : null, onclick: () => { st.clothes = k; draw(); } }, l))),
+          h('p', { class: 'muted small' }, 'You can change any of this as it goes, too.'),
           h('h3', {}, 'And after'), h('div', { class: 'chips' }, Object.entries(W.FOLLOWONS).map(([k, l]) => h('button', { class: 'chip' + (st.followons.includes(k) ? ' on' : ''), disabled: !ch.followons.includes(k), onclick: () => { st.followons = st.followons.includes(k) ? st.followons.filter(x => x !== k) : st.followons.concat(k); draw(); } }, l))),
           near.length ? h('label', { class: 'check' + (ch.witnessed ? '' : ' off') }, h('input', { type: 'checkbox', checked: st.witnessed, disabled: !ch.witnessed, onchange: e => { st.witnessed = e.target.checked; } }), ' Here, in front of ' + near.map(name).join(', ') + (ch.witnessed ? '' : ' (their charter says not)')) : null,
           h('p', { class: 'muted' }, ch.bare ? 'Their charter allows it bare.' : 'Their charter keeps their underthings up.', ' Their word is ', h('b', {}, '“' + ch.word + '”'), '.'),
           h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => { p.close(st); } }, 'Begin'), h('button', { onclick: () => p.close(null) }, 'Not now')));
         draw();
       }, { wide: true });
-      p.done.then(v => res(v ? Object.assign(v, { engineImplement: ENGINE_IMPL[v.implement], layers: { bottoms: true, briefs: !!ch.bare } }) : null));
+      p.done.then(v => res(v || null));
     });
   }
 
@@ -158,7 +160,8 @@ function createFlows(G) {
     const opts = Object.entries(H.AFTERCARE).filter(([, A]) => !A.when || A.when(fit)).map(([k, A]) => ({ label: A.name, value: k }));
     const k = await UI.choose(afterWord ? 'After the word: how do you see to ' + them(id) + '?' : 'How do you see to ' + them(id) + '?', opts, { id, mood: 'upset' });
     const res = H.aftercare(S, id, k);
-    if (k === 'held' || k === 'warm') await G.scene.tableau(k === 'held' ? 'held' : 'warm', id, k === 'held' ? 'You hold ' + them(id) + ' until ' + their(id) + ' breathing settles.' : 'You tell ' + them(id) + ' plainly that it’s over, and that ' + they(id) + ' did well to take it.');
+    if (k === 'held') { await G.discipline.held('you', id); await UI.say(null, 'You hold ' + them(id) + ' until ' + their(id) + ' breathing settles.'); }
+    else if (k === 'warm') await UI.say(null, 'You tell ' + them(id) + ' plainly that it’s over, and that ' + they(id) + ' did well to take it.');
     await UI.say(id, k === 'wrong' ? 'Thank you. For saying it.' : k === 'choose' ? pick(['Could I… just sit with you a bit?', 'Tea. Could we have tea?', 'Can I go and lie down?']) : pick(['Thank you.', 'I’m all right. I am.', '…Thanks.']), { mood: 'calm' });
     await UI.say(null, changesText(res.changes));
   }

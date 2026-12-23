@@ -21,8 +21,9 @@ function boot() {
   setupGame();
   G.player.map = 'village'; G.player.x = 52 * T; G.player.y = 44 * T;
   G.render = root.HeedRender.createRenderer($('#view'), G);
-  G.scene = root.HeedScene.createScene(G);
   G.flows = root.HeedFlows.createFlows(G);
+  G.discipline = root.HeedDiscipline.createDiscipline(G);
+  G.close = root.HeedClose.createClose(G);
   input();
   requestAnimationFrame(loop);
   title();
@@ -31,7 +32,7 @@ function boot() {
 
 function setupGame() {
   const look = PLAYER_LOOKS[G.s.you.looks] || PLAYER_LOOKS.a;
-  G.player = { map: 'manor', x: 0, y: 0, dir: 'down', step: 0, moving: false, look, sheet: root.Sprites.sheet(look) };
+  G.player = { map: 'manor', x: 0, y: 0, dir: 'down', step: 0, moving: false, look, sheet: root.Figure.sheet(look) };
   const p = G.s.you.pos;
   if (p && G.maps[p.map]) Object.assign(G.player, { map: p.map, x: p.x, y: p.y });
   else putAt('manor', G.maps.manor.spots.study);
@@ -171,6 +172,8 @@ function facing() {
   // someone there
   let best = null, bd = 18;
   for (const a of Object.values(G.world.actors)) { if (a.map !== P.map) continue; const d = Math.hypot(a.x - fx, a.y - fy); if (d < bd) { bd = d; best = a; } }
+  const sc = G.discipline.near(fx, fy, P.map); if (sc) return { kind: 'scene', sc, label: 'Look closer' };
+  if (best && (best.pinned || best.pose)) return { kind: 'note', label: CAST.CAST[best.id].short + (best.pose && best.pose.kind === 'corner' ? ' is in the corner.' : best.pose && best.pose.kind === 'lines' ? ' is doing lines.' : ' is busy.') };
   if (best) return { kind: 'person', id: best.id, label: 'Talk to ' + CAST.CAST[best.id].short };
   // evidence
   for (const ev of evidenceHere()) if (Math.hypot(ev.x - P.x, ev.y - P.y) < 22) return { kind: 'evidence', ev, label: 'Look closer' };
@@ -188,6 +191,7 @@ function act() {
   const f = facing(); if (!f) return;
   if (f.kind === 'person') G.flows.talk(f.id);
   else if (f.kind === 'evidence') { const inc = H.discover(G.s, f.ev.id, 'evidence'); if (inc) G.ui.say(null, 'You find ' + inc.evidence + '. ' + (inc.who ? 'It has ' + CAST.CAST[inc.who].short + ' all over it.' : '')); }
+  else if (f.kind === 'scene') G.close.open(f.sc, { controls: false });
   else if (f.kind === 'fixture') f.f.go();
   else if (f.kind === 'door') enter(f.d.to);
 }
@@ -215,12 +219,13 @@ function loop(now) {
   if (!G.paused && !G.title) {
     move(dt);
     const events = G.world.tick(dt);
-    for (const e of events) if (e.kind === 'incident') { /* happens: you may see it, find it, or hear of it */ }
+    for (const e of events) if (e.kind === 'dealt' && G.world.actors[e.inc.who] && G.world.actors[e.inc.who].map === G.player.map && !G.discipline.busy()) G.discipline.enact(e.by, e.inc.who, e.inc).then(o => { e.inc.dealt.peak = o.peak; });
     G.world.update(dt);
     watch();
     const f = facing(); G.ui.prompt(f ? (f.kind === 'note' ? f.label : 'E · ' + f.label) : null);
   } else if (G.title) { G.world.update(dt); G.player.x = 52 * T + Math.sin(G.clock * 0.05) * 120; G.ui.prompt(null); }
   else G.ui.prompt(null);
+  if (!G.title) G.discipline.tick(dt);
   G.render.draw(G.clock);
   if (!G.title) G.ui.hud();
 }

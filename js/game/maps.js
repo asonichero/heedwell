@@ -13,7 +13,7 @@ function village(V) {
   const items = [], lights = [], doors = [];
   for (const o of V.objects) {
     const s = root.Props.make(o.kind, o.variant);
-    items.push({ x: o.x, y: o.y, img: s.img, ox: s.ox, oy: s.oy, shadow: s.shadow });
+    items.push({ x: o.x, y: o.y, img: s.img, ox: s.ox, oy: s.oy, shadow: s.shadow, kind: o.kind, w: s.w, tx: Math.floor(o.x / T), ty: Math.floor(o.y / T) });
     if (o.kind === 'lantern') lights.push({ x: o.x, y: o.y - 18, r: 56, warm: 1 });
   }
   for (const b of V.buildings) {
@@ -60,11 +60,11 @@ function room(R) {
   for (const [kind, v, tx, ty] of R.furniture) {
     const s = root.Furniture.make(kind, v);
     if (s.flat) { g.drawImage(s.img, tx * T, (ty + 1) * T - s.h); continue; }
-    items.push({ x: tx * T, y: (ty + 1) * T - 1, img: s.img, ox: s.ox, oy: s.oy - 1 });
+    items.push({ x: tx * T, y: (ty + 1) * T - 1, img: s.img, ox: s.ox, oy: s.oy - 1, kind, w: s.w, tx, ty, foot: s.foot });
     if (kind === 'fireplace' || kind === 'forgehearth' || kind === 'oven') lights.push({ x: tx * T + 16, y: (ty + 1) * T - 8, r: 70, warm: 1, fire: true });
     if (kind === 'candlerack') lights.push({ x: tx * T + 16, y: ty * T, r: 50, warm: 1 });
   }
-  return { id: R.id, name: R.name, W, H, outdoor: false, base: c, items, blocked: R.blocked, doors: [], exit: R.exit, spots: R.stations, lights, rooms: R.rooms };
+  return { id: R.id, name: R.name, W, H, outdoor: false, base: c, items, blocked: R.blocked, doors: [], exit: R.exit, spots: R.stations, lights, rooms: R.rooms, raw: R.raw, wall: R.wall };
 }
 
 function build() {
