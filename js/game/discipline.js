@@ -73,6 +73,30 @@ function createDiscipline(G) {
     return { position: 'head', spot: s || findSpot(map, 'head', near), moved: position !== 'head' };
   }
 
+  // ── Moving them, partway through: somewhere else near, for another position (the close view's Where buttons) ──
+  const KIND_OF = { otk: 'lap', table: 'case', arm: 'chair', worktop: 'head' };
+  function spotsNear(sc) {
+    const out = { head: true }, near = sc.spot.who;
+    for (const k of ['lap', 'case', 'chair']) {
+      if (k === sc.kind) { out[k] = true; continue; }
+      const s = findSpot(sc.map, k, near); out[k] = !!(s && !s.stand && Math.hypot(s.who[0] - near[0], s.who[1] - near[1]) <= 8);
+    }
+    return out;
+  }
+  function relocate(sc, kind) {
+    if (kind === sc.kind) return;
+    const s = kind === 'head' ? null : findSpot(sc.map, kind, sc.spot.who);
+    if (sc.item) sc.item.hidden = false;
+    if (s && !s.stand) {
+      Object.assign(sc, { kind, wx: s.wx, wy: s.wy, flip: s.flip, ref: s.ref, spot: s, item: s.it, big: s.big });
+      if (sc.item && !sc.big) sc.item.hidden = true;
+    } else {
+      const w = sc.spot.who;
+      Object.assign(sc, { kind: 'head', wx: w[0] * T + 8, wy: w[1] * T + 14, ref: 'who', item: null, big: false, spot: { who: w, giver: sc.spot.giver, prop: null } });
+    }
+    sc.frame = null;
+  }
+
   // ── Walking there ──
   function walkTo(who, map, tile) {
     return new Promise(res => {
@@ -145,6 +169,7 @@ function createDiscipline(G) {
       if (type === 'say' && d.text) say(sc, d.who, d.text);
       if (type === 'hit') { sc.flick = 0.4; sc.st.lift = 1; sc.out.smacks = d.hits; if (root.Sound && G.settings.sound && G.player.map === sc.map) root.Sound.impact(d.implement, { strength: d.strength, cushion: d.cushion }); }
       if (type === 'end') sc.result = d;
+      if (type === 'moved' && KIND_OF[d.position]) relocate(sc, KIND_OF[d.position]);
     });
     sync(sc, 0);
     // yours: the close view, with your hands on it. Theirs: it runs, and you may look closer.
@@ -301,7 +326,7 @@ function createDiscipline(G) {
     if (G.player.map === a.map) G.ui.toast(name(by) + ' is taking ' + name(who) + ' in hand.', 'incident');
     return perform({ by, who, position: position || 'lap', implement: 'hand', clothes: 'over', inc });
   }
-  return { perform, corner, lines, held, tick, drawables, drawPose, speechHere, near, enact, findSpot, live, busy: () => live.length > 0 };
+  return { spotsNear, perform, corner, lines, held, tick, drawables, drawPose, speechHere, near, enact, findSpot, live, busy: () => live.length > 0 };
 }
 root.HeedDiscipline = { createDiscipline };
 })(window);

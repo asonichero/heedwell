@@ -77,23 +77,23 @@ function buffer(w, h) {
     // Rim and colour: an edge pixel (next to nothing, or to a different part that's farther) takes its material's rim tone.
     resolve(o) {
       o = o || {}; const p = P.make(w, h), soft = o.soft || new Set(), rw = o.rim || 1, NB = [];
-      for (let dy = -rw; dy <= rw; dy++) for (let dx = -rw; dx <= rw; dx++) if ((dx || dy) && Math.abs(dx) + Math.abs(dy) <= rw) NB.push([dx, dy]);
+      for (let dy = -rw; dy <= rw; dy++) for (let dx = -rw; dx <= rw; dx++) if ((dx || dy) && Math.abs(dx) + Math.abs(dy) <= rw) NB.push([dx, dy, Math.abs(dx) + Math.abs(dy) <= 1]);
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const i = y * w + x; if (mat[i] < 0) continue;
         const M = mats[own[i]], m = M.list[mat[i]];
         let t = tone[i], edge = false, inner = false;
-        for (const [dx, dy] of NB) {
+        for (const [dx, dy, near] of NB) {
           const X = x + dx, Y = y + dy;
           if (X < 0 || Y < 0 || X >= w || Y >= h || mat[Y * w + X] < 0) { edge = true; break; }
           const j = Y * w + X;
-          if (grp[j] !== grp[i] && z[j] < z[i] - 0.01 && !(soft.has(grp[i]) && soft.has(grp[j]))) inner = true;
+          if (near && grp[j] !== grp[i] && z[j] < z[i] - 0.01 && !(soft.has(grp[i]) && soft.has(grp[j]))) inner = true;
         }
         let c;
         if (t < 0) c = M[m][0];
         else if (edge) c = M[m][0];
         else if (inner) c = m === 'skin' ? M[m][0] : mix(M[m][0], M[m][1], 0.25);
         else c = M[m][clamp(t, 0, 4)];
-        if (red[i] > 0 && m === 'skin') c = mix(c, t <= 1 || edge ? [150, 40, 50, 255] : [232, 92, 96, 255], clamp(red[i], 0, 1) * (edge ? 0.5 : 0.62));
+        if (red[i] > 0 && m === 'skin') { const mot = 0.82 + 0.36 * (((x * 7 + y * 13) ^ (x * y)) % 5) / 4; c = mix(c, t <= 1 || edge ? [150, 40, 50, 255] : t >= 4 ? [246, 128, 126, 255] : [228, 84, 92, 255], clamp(red[i] * mot, 0, 1) * (edge ? 0.5 : 0.7)); }
         p.set(x, y, c);
       }
       return p;
@@ -118,16 +118,28 @@ function Ctx(B, M, o) {
     // back to figure space from a buffer pixel's centre
     inv(px, py) { const fx = (px + 0.5 - ox) / s; return [flip ? W - fx : fx, (py + 0.5 - oy) / s]; },
     lit(nx, ny) { return nx * L[0] + ny * L[1]; },
+    fine: s >= 2.5,
+    // a tone from how lit a point is: at fine scales a highlight, a band of reflected light at the far edge, and dithered steps between tones
+    tone(k, px, py, hiAt) {
+      const ck = ((px + py) & 1) === 0;
+      if (!C.fine) return k > 0.42 ? 3 : k < -0.4 ? 1 : 2;
+      if (k > (hiAt || 0.74)) return 4;
+      if (k > 0.3) return k < 0.38 && ck ? 2 : 3;
+      if (k < -0.86) return 2;
+      if (k < -0.45) return k > -0.53 && ck ? 2 : 1;
+      return 2;
+    },
     // A limb: a capsule from a to b, radius ra to rb. Shaded across its width.
     limb(a, b, ra, rb, m, z, grp, tf) {
-      const [x0, y0, x1, y1] = C.box(Math.min(a[0], b[0]) - ra - rb, Math.min(a[1], b[1]) - ra - rb, Math.max(a[0], b[0]) + ra + rb, Math.max(a[1], b[1]) + ra + rb);
+      const prof = typeof ra === 'function' ? ra : null, rm = prof ? rb : Math.max(ra, rb);
+      const [x0, y0, x1, y1] = C.box(Math.min(a[0], b[0]) - rm - 1, Math.min(a[1], b[1]) - rm - 1, Math.max(a[0], b[0]) + rm + 1, Math.max(a[1], b[1]) + rm + 1);
       const dx = b[0] - a[0], dy = b[1] - a[1], len2 = dx * dx + dy * dy || 1e-6;
       for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
         const [fx, fy] = C.inv(px, py);
-        const t = clamp(((fx - a[0]) * dx + (fy - a[1]) * dy) / len2, 0, 1), cx = a[0] + dx * t, cy = a[1] + dy * t, r = lerp(ra, rb, t);
+        const t = clamp(((fx - a[0]) * dx + (fy - a[1]) * dy) / len2, 0, 1), cx = a[0] + dx * t, cy = a[1] + dy * t, r = prof ? prof(t) : lerp(ra, rb, t);
         const ex = fx - cx, ey = fy - cy, d = Math.hypot(ex, ey); if (d > r) continue;
         const k = C.lit(ex / r, ey / r);
-        let tone = k > 0.42 ? 3 : k < -0.4 ? 1 : 2;
+        let tone = C.tone(k, px, py);
         if (tf) { const v = tf(fx, fy, t, ex / r, ey / r, tone); if (v === null) continue; if (typeof v === 'object') { C.raw(px, py, v.m, v.t, z, grp, v.r); continue; } tone = v; }
         C.raw(px, py, m, tone, z, grp);
       }
@@ -138,7 +150,7 @@ function Ctx(B, M, o) {
       for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
         const [fx, fy] = C.inv(px, py), ux = fx - c[0], uy = fy - c[1], u = (ux * cs + uy * sn) / rx, v = (-ux * sn + uy * cs) / ry;
         if (u * u + v * v > 1) continue;
-        const k = C.lit(u, v); let tone = k > 0.5 ? 3 : k < -0.35 ? 1 : 2;
+        const k = C.lit(u, v); let tone = C.tone(k * 1.05, px, py, 0.7);
         if (tf) { const r = tf(u, v, tone, fx, fy); if (r === null) continue; if (typeof r === 'object') { C.raw(px, py, r.m, r.t, z, grp, r.r); continue; } tone = r; }
         C.raw(px, py, m, tone, z, grp);
       }
@@ -210,7 +222,7 @@ function head(C, look, pose, z, gFace, gHair) {
   const cs = Math.cos(rot), sn = Math.sin(rot), [hx, hy] = pose.head, s = C.s, hs = pose.hs || 1;
   const FACE = FACES[pose.face] || FACES.calm, male = look.sex === 'm';
   const side = view === 'side', back = view === 'back';
-  const rx = side ? 5.1 : 5.2, ry = 5.6;                 // (the face)
+  const fine0 = s * hs >= 1.8, rx = side ? 5.1 : fine0 ? 5.2 : 5.5, ry = 5.6, taper = fine0 ? (male ? 0.78 : 0.68) : (male ? 0.86 : 0.8);                 // (the face: rounder at village scale)
   const hrx = 6.0 + st.full * 0.35, hry = 6.2 + st.full * 0.3, hcy = -0.9;   // (the hair's mass)
   // (to head space from figure space)
   const toHead = (fx, fy) => { const dx = fx - hx, dy = fy - hy; return [(dx * cs + dy * sn) / hs, (-dx * sn + dy * cs) / hs]; };
@@ -219,7 +231,7 @@ function head(C, look, pose, z, gFace, gHair) {
   // Face: an egg, narrower to the chin; in profile, the brow, the nose and the chin.
   C.field(box, z, gFace, (fx, fy) => {
     const [u, v] = toHead(fx, fy);
-    let w = rx * (v > 1 ? lerp(1, male ? 0.78 : 0.68, clamp((v - 1) / (ry - 1), 0, 1)) : 1);
+    let w = rx * (v > 1 ? lerp(1, taper, clamp((v - 1) / (ry - 1), 0, 1)) : 1);
     if (side) {
       // profile: the back of the head is hair; the face's front edge has a nose and a chin
       const front = 4.6 + (v > 0.6 && v < 2.2 ? 1.1 : 0) + (v > 3.6 && v < 4.8 ? -0.3 : 0) - (v > 4.8 ? (v - 4.8) * 1.6 : 0);
@@ -227,14 +239,14 @@ function head(C, look, pose, z, gFace, gHair) {
       if (v > ry || v < -ry) return null;
     } else if (Math.abs(u) > w || (u / rx) ** 2 + (v / ry) ** 2 > 1.04) return null;
     const k = (u / rx) * LIGHT[0] * (C.flip ? -1 : 1) + (v / ry) * LIGHT[1];
-    let t = k > 0.5 ? 3 : (k < (fineEyes ? -0.62 : -0.38) || v > ry - (fineEyes ? 0.55 : 1.2)) ? 1 : 2;
+    let t = k > 0.5 ? 3 : (k < (fineEyes ? -0.62 : -0.38) || (!fineEyes && v > ry - 1.2)) ? 1 : 2;
     if (!side && u > rx - 1.4) t = 1;
     return { m: 'skin', t };
   });
   // Ears (they show beside short hair)
   if (!back) {
-    const ear = side ? [[-0.8, 1.2]] : [[-rx - 0.2, 1.2], [rx + 0.2, 1.2]];
-    for (const [eu, ev] of ear) C.field(box, z - 0.02, gFace, (fx, fy) => { const [u, v] = toHead(fx, fy); return ((u - eu) / 1.2) ** 2 + ((v - ev) / 1.6) ** 2 <= 1 ? { m: 'skin', t: 1 } : null; });
+    const ear = side ? [[-0.8, 1.2]] : [[-rx + 0.1, 1.2], [rx - 0.1, 1.2]];
+    for (const [eu, ev] of ear) C.field(box, z - 0.02, gFace, (fx, fy) => { const [u, v] = toHead(fx, fy); return ((u - eu) / 1.0) ** 2 + ((v - ev) / 1.4) ** 2 <= 1 ? { m: 'skin', t: fineEyes ? 1 : 2 } : null; });
   }
   // Features (front and side)
   if (!back) features(C, look, FACE, toHead, box, z + 0.05, gFace, side, fineEyes, male);
@@ -254,7 +266,7 @@ function head(C, look, pose, z, gFace, gHair) {
     }
     if (v > st.fringe(u) + (st.fem ? 1.25 : 0.7)) {
       // below the fringe: only beside the face (the sides of the hair, framing it), down to the jaw for long styles
-      const sideW = st.side || 0.5, edge = rx * (v > 1 ? lerp(1, male ? 0.78 : 0.68, clamp((v - 1) / (ry - 1), 0, 1)) : 1);
+      const sideW = st.side || 0.5, edge = rx * (v > 1 ? lerp(1, taper, clamp((v - 1) / (ry - 1), 0, 1)) : 1);
       const reach = st.loose ? (st.blunt ? 4.6 : 7) : st.nape ? 1.6 : -0.6;
       if (Math.abs(u) > edge - 0.4 + (v < 1 ? 0 : 0.2) && Math.abs(u) < edge + sideW + 0.9 && v < reach) return true;
       return false;
@@ -289,8 +301,8 @@ function hairTone(u, v, rx, ry, st, back, side, flip) {
 }
 function features(C, look, F, toHead, box, z, g, side, fine, male) {
   // In base pixels at scale 1 the eyes are 2 across and 2–3 high, sitting low in the face (the way the village draws faces); finer above that.
-  const eyesAt = side ? [3.0] : [-2.0, 2.0];
-  const ev = 2.0, mouthV = 4.5;
+  const eyesAt = side ? [3.0] : fine ? [-2.0, 2.0] : [-2.1, 2.1];
+  const ev = fine ? 2.0 : 1.5, mouthV = fine ? 4.5 : 3.9;
   C.field(box, z, g, (fx, fy) => {
     const [u, v] = toHead(fx, fy);
     for (const cu of eyesAt) {
@@ -303,8 +315,8 @@ function features(C, look, F, toHead, box, z, g, side, fine, male) {
         const lid = kind === 'half' ? 0.05 : kind === 'wide' ? top - 0.2 : top;
         if (dv < lid - 0.45 || dv > bot) { if (!male && outer && Math.abs(du) > 0.9 && dv < lid && dv > lid - 0.9) return { m: 'hair', t: -1 }; continue; }
         if (dv < lid) return { m: 'hair', t: -1 };
-        const iu = side ? 0.35 : 0, ir = Math.hypot(du - iu, (dv - 0.05) * 1.1);
-        if (ir < 0.72) { if (Math.abs(du - iu + 0.28) < 0.26 && dv < lid + 0.55) return { m: 'white', t: 4 }; return { m: 'eye', t: ir < 0.32 ? 0 : dv > 0.3 ? 3 : 1 }; }
+        const iu = side ? 0.35 : 0, ir = Math.hypot(du - iu, (dv - 0.12) * 1.1);
+        if (ir < 0.7) { if (Math.abs(du - iu + 0.3) < 0.24 && dv < lid + 0.6) return { m: 'white', t: 4 }; return { m: 'eye', t: ir < 0.26 && dv > lid + 0.35 ? 0 : dv > 0.35 ? 3 : 1 }; }
         return { m: 'white', t: dv > 0.45 ? 2 : 3 };
       }
       if (kind === 'shut' || kind === 'shut-up') {
@@ -319,9 +331,9 @@ function features(C, look, F, toHead, box, z, g, side, fine, male) {
         if (Math.abs(du + 0.35) < 0.3 && dv < 0) return { m: 'white', t: 4 };    // (the catch-light)
         return { m: 'eye', t: dv > 0.45 ? 3 : 1 };
       }
-      // scale 1: the inner pixel dark iris, the outer the iris colour, a white below on the outer side
-      if (dv < 0.5) return { m: 'eye', t: inner ? 0 : 1 };
-      return { m: inner ? 'eye' : 'white', t: inner ? 2 : 3 };
+      // scale 1 (the village's faces): two pixels across, the top row dark, below it the iris colour with a pale glint on the outer side
+      if (dv < 0.5) return { m: 'eye', t: 0 };
+      return { m: 'eye', t: inner ? 2 : 4 };
     }
     // brows (fine only, or a hint at scale 1 for worry)
     if (fine && !side) for (const cu of eyesAt) {
@@ -347,7 +359,8 @@ function features(C, look, F, toHead, box, z, g, side, fine, male) {
       case 'grit': if (Math.abs(du) < (fine ? 1.4 : 1) && Math.abs(dv) < (fine ? 0.6 : 0.4)) return { m: fine ? 'white' : 'skin', t: fine ? (Math.abs(dv) > 0.3 || Math.abs(du) > 1.1 ? 0 : 2) : -1 }; break;
       case 'open': if (Math.abs(du) < (fine ? 1.1 : 0.7) && dv > -0.5 && dv < (fine ? 1.1 : 0.6)) return { m: 'lips', t: fine && dv > 0.4 ? 0 : 0 }; break;
       case 'o': if ((du / 0.7) ** 2 + ((dv - 0.2) / 0.8) ** 2 < 1) return { m: 'lips', t: 0 }; break;
-      default: if (fine && Math.abs(du) < (male ? 0.9 : 1.1) && dv > -0.35 && dv < (male ? 0.2 : 0.5)) return { m: 'lips', t: dv < 0.05 ? 1 : male ? 1 : 2 };
+      default: if (!fine && !side && Math.abs(du) < 0.55 && Math.abs(dv) < 0.4) return { m: 'lips', t: male ? 0 : 1 }; if (!fine && side && Math.abs(du + 0.3) < 0.4 && Math.abs(dv) < 0.4) return { m: 'lips', t: 1 };
+        if (fine && Math.abs(du) < (male ? 0.75 : 0.85) - Math.abs(dv) * 0.3 && dv > -0.22 && dv < (male ? 0.12 : 0.36)) return { m: 'lips', t: dv < 0.08 ? 0 : 2 };
     }
     return null;
   });
@@ -388,7 +401,8 @@ function body(C, look, pose, z, gBody) {
   const WAIST = 0.6;
   const widthAt = t => t < 0.12 ? lerp(wS * 0.7, wS, t / 0.12) : t < WAIST ? lerp(wS, wW, (t - 0.12) / (WAIST - 0.12)) : lerp(wW, wH, (t - WAIST) / (1 - WAIST));
   // (profile: the chest forward, the seat back)
-  const offAt = t => side ? (t < 0.45 ? (male ? 0.2 : 0.7) * Math.sin(t / 0.45 * Math.PI) : t > 0.68 ? -(male ? 0.6 : 0.95) * Math.sin((t - 0.68) / 0.32 * Math.PI * 0.85) : 0) : 0;
+  const SK = pose.seatK || 1;
+  const offAt = t => side ? (t < 0.45 ? (male ? 0.2 : 0.7) * Math.sin(t / 0.45 * Math.PI) : t > 0.66 ? -(male ? 0.7 : 1.05) * SK * BW * Math.sin(clamp((t - 0.66) / 0.36, 0, 1) * Math.PI * 0.82) : 0) : 0;
   const seat = t => t > 0.72;
   const R = len + 6, box = [Math.min(n[0], p[0]) - R, Math.min(n[1], p[1]) - R, Math.max(n[0], p[0]) + R, Math.max(n[1], p[1]) + R];
   const facing = pose.facing || 1;   // (in profile, which way the front of them is along the body's normal: +1 or -1)
@@ -399,8 +413,10 @@ function body(C, look, pose, z, gBody) {
     const oo = o - off; if (Math.abs(oo) > w) return null;
     // tone: lit on the light side, shade on the far side and under the chest / at the waist
     const side01 = oo / w, k = side01 * (LIGHT[0] * nx + LIGHT[1] * ny) * (C.flip ? -1 : 1);
-    let tone = k > 0.3 ? 3 : k < -0.3 ? 1 : 2;
-    if (k > 0.5 && t > 0.1 && t < 0.5 && !side) tone = 4;
+    // (lit as a rounded body: across its width, and, on the seat, toward the curve's top)
+    const seatT = clamp((t - 0.72) / 0.3, 0, 1), sk = seatT > 0 ? k * 0.7 + 0.55 * Math.sin(seatT * Math.PI) * (side ? -oo * facing / w : 0.4) : k;
+    let tone = C.tone(sk * 1.1, Math.round(fx * C.s), Math.round(fy * C.s), 0.62);
+    if (!C.fine) { tone = k > 0.3 ? 3 : k < -0.3 ? 1 : 2; if (k > 0.5 && t > 0.1 && t < 0.5 && !side) tone = 4; }
     if (t > WAIST - 0.08 && t < WAIST && kind !== 'trousers') tone = 1;                      // (the waist, drawn in)
     if (!side && !back && !male && t > 0.2 && t < 0.3 && Math.abs(side01) < 0.75) tone = 1;    // (under the bust: a soft fold)
     let m = 'top';
@@ -411,7 +427,11 @@ function body(C, look, pose, z, gBody) {
     if (t < 0.03 && Math.abs(oo) < 1.2 && !back) return { m: 'skin', t: 1 };     // (the neckline)
     if (!back && !side && t < 0.16 && Math.abs(oo) < (male ? 1.0 : 1.6) && kind !== 'trousers') return { m: 'skin', t: 2 };
     if (exposed || upTop && t > 0.74) {
-      if (!clothes.bare && t > 0.76) return { m: 'under', t: tone };
+      if (!clothes.bare && t > 0.76) {
+        // underthings: a band at the waist and a line where they end on the leg
+        if (C.fine && (t < 0.8 || t > 1.0)) return { m: 'under', t: t < 0.8 ? 1 : 2 };
+        return { m: 'under', t: tone };
+      }
       if (t > 0.74) return { m: 'skin', t: tone, r: pose.red || 0 };
     }
     if (look.apron && !back && t > 0.2 && Math.abs(oo) < w - (side ? 0 : 1.1) && (side ? oo * facing > -0.3 : true) && m !== 'skin') m = 'apron';
@@ -444,6 +464,20 @@ function skirt(C, look, pose, T, z, g) {
     // lying across something: the cloth falls from the seat and the thighs toward the floor, not along the legs
     const hang = (pose.drape.k || 4.5) * BW, top = (w1[1] < w2[1] ? w1 : w2), hc = [lerp(waist[0], hemC[0], 0.86), lerp(waist[1], hemC[1], 0.86)];
     pts = [top, [hc[0], hc[1] - 1.4 * BW], [hc[0] + (hemC[0] - waist[0]) * 0.08, hc[1] + hang * 0.75], [lerp(waist[0], hc[0], 0.45), lerp(waist[1], hc[1], 0.45) + hang * 1.05], [waist[0], waist[1] + hang * 0.6]];
+  }
+  if (pose.drape) {
+    // hanging cloth: folds falling straight down, lit on their left faces, a darker hollow between, the hem catching light
+    let ymax = -1e9; for (const q of pts) ymax = Math.max(ymax, q[1]);
+    C.poly(pts, 'skirt', z, g, (fx, fy) => {
+      const ph = fx * 1.25 + Math.sin(fy * 0.35) * 0.6, f = Math.sin(ph);
+      const px = Math.round(fx * C.s), py = Math.round(fy * C.s);
+      if (look.apron && fx > waist[0] - 1.2 * BW && fx < waist[0] + 2.4 * BW) return { m: 'apron', t: f > 0.5 ? 3 : f < -0.6 ? 1 : 2 };
+      let t = f > 0.55 ? 3 : f < -0.55 ? 1 : 2;
+      if (C.fine) { if (f > 0.88) t = 4; else if (Math.abs(f - 0.55) < 0.12 && ((px + py) & 1)) t = 2; else if (Math.abs(f + 0.55) < 0.12 && ((px + py) & 1)) t = 2; }
+      if (fy > waist[1] + 0.2 && fy < waist[1] + 1.2) t = Math.min(t, 1);     // (under the seat, in its shadow)
+      return t;
+    });
+    return;
   }
   C.poly(pts, 'skirt', z, g, (fx, fy) => {
     // folds: vertical shade lines, darker on the far side, lit hem at the near side
@@ -481,27 +515,37 @@ function layer(B, look, pose, o) {
     const hip = pose.hip[i], kn = pose.kn[i], ft = pose.ft[i];
     const gr = near ? g.legN : g.legF;
     const bareThigh = clothes.down;
-    C.limb(hip, kn, legR + 0.15, legR, kind === 'trousers' ? (bareThigh ? 'skin' : 'bottom') : 'stocking', z, gr, (fx, fy, t, ex, ey, tone) => {
+    // (shaped: the thigh full at the hip and narrowing to the knee; the calf swelling below the knee and thin at the ankle)
+    const thighR = t => legR * (1.22 - 0.36 * t + 0.08 * Math.sin(t * Math.PI)), shinR = t => (legR - 0.1) * (0.84 + 0.16 * Math.sin(Math.min(1, t * 2.2) * Math.PI) - 0.3 * t);
+    C.limb(hip, kn, thighR, legR * 1.3, kind === 'trousers' ? (bareThigh ? 'skin' : 'bottom') : 'stocking', z, gr, (fx, fy, t, ex, ey, tone) => {
       if (kind === 'trousers' && bareThigh) return t < 0.85 ? { m: 'skin', t: tone, r: rdLeg * (1 - t) } : { m: 'bottom', t: tone };
       if (kind !== 'trousers') return { m: 'skin', t: tone, r: bareThigh || clothes.up ? rdLeg * (1 - t) : 0 };
       return tone;
     });
-    C.limb(kn, ft, legR, legR - 0.25, kind === 'trousers' ? 'bottom' : 'skin', z, gr, (fx, fy, t, ex, ey, tone) => {
+    C.limb(kn, ft, shinR, legR, kind === 'trousers' ? 'bottom' : 'skin', z, gr, (fx, fy, t, ex, ey, tone) => {
       if (kind === 'trousers' && bareThigh && t < 0.35) return { m: 'bottom', t: Math.abs(Math.sin(t * 20)) < 0.4 ? 1 : 2 };  // (bunched)
       return tone;
     });
     // the shoe
     const toe = pose.toe ? pose.toe[i] : (side ? [ft[0] + 1.6, ft[1]] : [ft[0], ft[1] + 0.3]);
-    C.limb(ft, toe, 1.35 * RK, 1.2 * RK, 'shoes', z + 0.1, gr + 0.5);
+    if (C.fine) {
+      // a shoe with a shape: the heel narrow, the toe rounder, a sole along its underside
+      const sd = [toe[0] - ft[0], toe[1] - ft[1]], sl = Math.hypot(sd[0], sd[1]) || 1, ux = sd[0] / sl, uy = sd[1] / sl;
+      const tip = [ft[0] + ux * sl * 1.25, ft[1] + uy * sl * 1.25];
+      C.limb(ft, tip, t => RK * (1.05 + 0.25 * Math.sin(t * Math.PI * 0.9)), RK * 1.35, 'shoes', z + 0.1, gr + 0.5, (fx, fy, t, ex, ey, tone) => {
+        const dn = ex * -uy * -1 + ey * ux; return dn > 0.62 && Math.abs(ey) > 0.1 ? 1 : tone;
+      });
+    } else C.limb(ft, toe, 1.35 * RK, 1.2 * RK, 'shoes', z + 0.1, gr + 0.5);
   }
   // the far arm (profile)
   const arm = (i, z, gr) => {
     const sh = pose.sh[i], el = pose.el[i], ha = pose.ha[i];
     const sleeve = look.sleeves || (kind === 'trousers' ? 'long' : 'short');
     const aR = (male ? 1.65 : 1.5) * RK;
-    C.limb(sh, el, aR + 0.2, aR, 'top', z, gr);
-    C.limb(el, ha, aR, aR - 0.15, sleeve === 'long' ? 'top' : 'skin', z, gr, (fx, fy, t, ex, ey, tone) => (sleeve === 'long' && t > 0.82) ? { m: 'skin', t: tone } : (sleeve === 'elbow' && t < 0.3) ? { m: 'top', t: tone } : tone);
-    C.blob(ha, aR + 0.15, aR + 0.15, 'skin', z + 0.05, gr, null);
+    C.limb(sh, el, t => (aR + 0.25) * (1.05 - 0.18 * t), aR + 0.3, 'top', z, gr, (fx, fy, t, ex, ey, tone) => (C.fine && t > 0.86 && sleeve === 'short' ? { m: 'top', t: 1 } : tone));
+    if (sleeve === 'short') C.limb(lerp2(sh, el, 0.72), el, aR * 0.86, aR * 0.82, 'skin', z - 0.01, gr);
+    C.limb(el, ha, t => aR * (0.92 - 0.3 * t + 0.08 * Math.sin(t * Math.PI)), aR, sleeve === 'long' ? 'top' : 'skin', z, gr, (fx, fy, t, ex, ey, tone) => (sleeve === 'long' && t > 0.86) ? { m: 'skin', t: tone } : (sleeve === 'long' && t > 0.78 && C.fine) ? { m: 'top', t: 1 } : (sleeve === 'elbow' && t < 0.3) ? { m: 'top', t: tone } : tone);
+    hand(C, pose, i, el, ha, aR, z + 0.05, gr);
     if (pose.hold && pose.hold[i]) implement(C, pose.hold[i], ha, pose.holdAng ? pose.holdAng[i] : -1.2, z + 0.2, g.hand + i, pose.ik || RK);
   };
   const AZ = pose.armZ || [];
@@ -509,6 +553,8 @@ function layer(B, look, pose, o) {
   else if (back) { arm(0, AZ[0] != null ? AZ[0] : 6.5, g.armF); arm(1, AZ[1] != null ? AZ[1] : 6.5, g.armN); }
   // torso, skirt
   const T = body(C, look, pose, 5, g.body);
+  if (pose.seatK && side) seat(C, look, pose, T, 5.2, g.body);
+  else if (pose.seatK && back) seatAbove(C, look, pose, T, 5.2, g.body);
   skirt(C, look, pose, T, 5.5, g.skirt);
   // the cloak, over the shoulders
   if (look.cloak) cloak(C, look, pose, T, back ? 9 : 5.8, g.cloak);
@@ -669,6 +715,73 @@ function rig(look, build, o) {
   });
 }
 
+// The seat, for someone lying across a lap or bent over: its roundness, lit toward its top, a fold where it meets the thighs; in whatever
+// covers it (trousers, the skirt, their underthings: a waistband and leg lines), or bare, coloured where it's been spanked.
+function seat(C, look, pose, T, z, g) {
+  const male = look.sex === 'm', kind = T.kind, cl = pose.clothes || {}, BW = pose.w || 1, SK = pose.seatK || 1, facing = pose.facing || 1;
+  const rear = [-T.nx * facing, -T.ny * facing];
+  const c = [T.p[0] - T.ax * T.len * 0.06 + rear[0] * BW * (male ? 0.5 : 0.75) * SK, T.p[1] - T.ay * T.len * 0.06 + rear[1] * BW * (male ? 0.5 : 0.75) * SK];
+  const rx = BW * (male ? 2.7 : 3.1) * Math.min(SK, 1.25), ry = BW * (male ? 2.3 : 2.75) * Math.min(SK, 1.25), rot = Math.atan2(T.ay, T.ax);
+  const bare = (cl.down || cl.up) && cl.bare, under = (cl.down || cl.up) && !cl.bare;
+  const m = bare ? 'skin' : under ? 'under' : kind === 'trousers' ? 'bottom' : 'skirt';
+  if (m === 'skirt') return;   // (a skirt over it falls as the skirt does)
+  const red = bare ? (pose.red || 0) : 0;
+  C.blob(c, rx, ry, m, z, g, (u, v, tone, fx, fy) => {
+    // u along the body (toward the legs is +), v across it (toward its back is − for the rear side as drawn)
+    const along = u, up = -(v * (rear[0] * -Math.sin(rot) + rear[1] * Math.cos(rot)) >= 0 ? 1 : -1);
+    const out = (fx - c[0]) * rear[0] + (fy - c[1]) * rear[1];
+    if (out < -ry * 0.35) return null;                          // (only the part that stands proud of the body)
+    if (under && C.fine) {
+      if (along < -0.72) return { m: 'under', t: 1 };            // (the waistband)
+      if (along > 0.78) return { m: 'under', t: 1 };             // (where they end on the leg)
+    }
+    if (C.fine && along > 0.84 && out > -0.2) return { m, t: 1, r: red * 0.6 };   // (the fold under it)
+    const k = C.lit(u * Math.cos(rot) - v * Math.sin(rot), u * Math.sin(rot) + v * Math.cos(rot)) * 0.6 + (out / ry) * 0.55;
+    void up;
+    const cen = 1 - Math.min(1, Math.hypot(u * 0.9, (out / ry - 0.55) * 1.2));
+    return { m, t: C.tone(k, Math.round(fx * C.s), Math.round(fy * C.s), 0.6), r: red * (0.55 + 0.55 * cen) };
+  }, rot);
+}
+// The seat seen from above (they're face down): two rounded cheeks either side of the cleft, lit toward the light, coloured where spanked.
+function seatAbove(C, look, pose, T, z, g) {
+  const male = look.sex === 'm', cl = pose.clothes || {}, BW = pose.w || 1, SK = Math.min(pose.seatK || 1, 1.3);
+  const bare = (cl.down || cl.up) && cl.bare, under = (cl.down || cl.up) && !cl.bare, kind = T.kind;
+  const m = bare ? 'skin' : under ? 'under' : kind === 'trousers' ? 'bottom' : null;
+  if (!m) return;
+  const red = bare ? (pose.red || 0) : 0, rot = Math.atan2(T.ay, T.ax);
+  const c0 = [T.p[0] - T.ax * T.len * 0.1, T.p[1] - T.ay * T.len * 0.1];
+  for (const side of [-1, 1]) {
+    const c = [c0[0] + T.nx * side * BW * 1.45 * SK, c0[1] + T.ny * side * BW * 1.45 * SK];
+    C.blob(c, BW * (male ? 2.2 : 2.5) * SK, BW * (male ? 1.75 : 2.0) * SK, m, z + (side > 0 ? 0.01 : 0), g, (u, v, tone, fx, fy) => {
+      const px = Math.round(fx * C.s), py = Math.round(fy * C.s);
+      if (under && C.fine && u < -0.75) return { m, t: 1 };
+      const k = C.lit(u * Math.cos(rot) - v * Math.sin(rot), u * Math.sin(rot) + v * Math.cos(rot));
+      const inner = v * side < -0.82;                        // (toward the cleft)
+      return { m, t: inner && C.fine ? 1 : C.tone(k * 0.9 + 0.15, px, py, 0.6), r: red * (0.6 + 0.5 * (1 - Math.min(1, Math.hypot(u, v)))) };
+    }, rot);
+  }
+}
+const lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+// A hand. At village scale a dab of skin; finer, a palm and fingers (open and flat, or curled round what it holds, or hanging loose),
+// with the lines between the fingers drawn in.
+function hand(C, pose, i, el, ha, aR, z, gr) {
+  if (!C.fine) { C.blob(ha, aR + 0.15, aR + 0.15, 'skin', z, gr, null); return; }
+  const d = [ha[0] - el[0], ha[1] - el[1]], dl = Math.hypot(d[0], d[1]) || 1, ux = d[0] / dl, uy = d[1] / dl, vx = -uy, vy = ux;
+  const holds = pose.hold && pose.hold[i], open = pose.handOpen ? pose.handOpen[i] : !holds;
+  const L = aR * 1.9, palm = [ha[0] + ux * L * 0.22, ha[1] + uy * L * 0.22];
+  // the palm, a little wider than the wrist
+  C.blob(palm, L * 0.36, aR * 0.98, 'skin', z, gr, null, Math.atan2(uy, ux));
+  if (!open) { C.blob([palm[0] + ux * L * 0.28, palm[1] + uy * L * 0.28], L * 0.26, aR * 0.86, 'skin', z + 0.01, gr, (u, v, tone) => (Math.abs(Math.sin(v * 4.6)) < 0.25 && u > -0.2 ? 1 : tone), Math.atan2(uy, ux)); return; }
+  // four fingers, fanned a little, and the thumb off the side
+  for (let f = 0; f < 4; f++) {
+    const off = (f - 1.5) * aR * 0.46, spread = (f - 1.5) * 0.07, fx = ux + vx * spread, fy = uy + vy * spread;
+    const base = [palm[0] + ux * L * 0.3 + vx * off, palm[1] + uy * L * 0.3 + vy * off], len = L * (f === 0 || f === 3 ? 0.42 : 0.5);
+    C.limb(base, [base[0] + fx * len, base[1] + fy * len], aR * 0.24, aR * 0.2, 'skin', z + 0.02 + f * 0.001, gr, (px, py, t, ex, ey, tone) => (Math.abs(ex * vx + ey * vy) > 0.72 ? 1 : tone));
+  }
+  const ts = [palm[0] - ux * L * 0.05 + vx * aR * 0.95, palm[1] - uy * L * 0.05 + vy * aR * 0.95];
+  C.limb(ts, [ts[0] + (ux * 0.7 + vx * 0.7) * L * 0.36, ts[1] + (uy * 0.7 + vy * 0.7) * L * 0.36], aR * 0.27, aR * 0.22, 'skin', z + 0.03, gr);
+}
+
 // ── Paint one figure into its own cell ──
 function paint(look, pose, o) {
   o = o || {}; const s = o.s || 1, w = (o.w || 16) * s, h = (o.h || 32) * s;
@@ -693,5 +806,10 @@ function sheet(look) {
   SHEETS.set(key, s); return s;
 }
 
-root.Figure = { paint, layer, buffer, materials, sheet, stand, rig, ik, measures, BUILDS, STYLES, FACES, implement };
+// Loose parts in someone's colours, for pictures that aren't a whole figure (the close view from above: your thighs and your arms)
+function parts(B, look, fn, o) {
+  const M = materials(look), C = Ctx(B, M, Object.assign({ W: (o && o.W) || 16 }, o || {}));
+  fn(C, { hand: (pose, i, el, ha, aR, z, gr) => hand(C, pose, i, el, ha, aR, z, gr), implement: (k, at, ang, z, gr, K) => implement(C, k, at, ang, z, gr, K) });
+}
+root.Figure = { paint, layer, parts, buffer, materials, sheet, stand, rig, ik, measures, BUILDS, STYLES, FACES, implement };
 })(typeof window !== 'undefined' ? window : globalThis);

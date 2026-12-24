@@ -24,17 +24,17 @@ function lap(st, gl, wl, b, W, H) {
   const G = F.measures(gl, b), R = F.measures(wl, b), a = clamp(st.arm == null ? 0.3 : st.arm, 0, 1), sq = st.squirm || 0, lift = st.lift || 0;
   const floor = H - 1.6, cx = W * 0.5, seatY = floor - G.shin - 1.1 * G.r;
   const gP = [cx, seatY - 0.4], lapTop = seatY - 1.5 * G.r;
-  const rP = [cx - G.hip * 1.35, lapTop - 2.3 * R.w], tA = 0.1, rNeck = add(rP, dir(tA), R.torso);
+  const rP = [cx - G.hip * 1.9, lapTop - 1.15 * R.w], tA = 0.16, rNeck = add(rP, dir(tA), R.torso);
   const K = G.r, imp = held_(st);
   const sh0 = [cx + G.sh, gP[1] - G.torso * 0.88];     // (the giver's right shoulder: the viewer's left, in the mirror of rig's perp)
   // rig's perp for an upright torso points left, so shoulder 0 is the viewer's left
   const shL = [cx - G.sh, gP[1] - G.torso * 0.88];
-  const seatTop = [rP[0] + 0.3 * R.w, rP[1] - 2.0 * R.w - (imp ? 4.2 * K : 0.6)];
+  const seatTop = [rP[0] - 0.6 * R.w, rP[1] - 3.9 * R.w - (imp ? 4.2 * K : 0.3)];
   const raised = [shL[0] - 1.6 * K, shL[1] - (G.upper + G.fore) * 0.86];
   const giver = F.rig(gl, b, {
     view: 'front', pelvis: gP, face: st.giverFace || 'calm', W,
     knees: [[cx - G.hip * 1.15, seatY + G.thigh * 0.22], [cx + G.hip * 1.15, seatY + G.thigh * 0.22]], feet: [[cx - G.hip * 1.25, floor], [cx + G.hip * 1.25, floor]],
-    hands: [L2(seatTop, raised, a), add(add(rP, dir(tA), R.torso * 0.42), [0, -1.9 * R.w])], handHint: [[-1, 0.4 - a], [1, 0.6]],
+    hands: [L2(seatTop, raised, a), add(add(rP, dir(tA), R.torso * 0.5), [0, -1.5 * R.w])], handHint: [[-1, 0.2 - a], [1, 0.9]],
     armZ: [40, 40], hold: [imp, null], holdAng: [lerp(0.95, -2.35, a), 0],
   });
   void sh0;
@@ -47,7 +47,7 @@ function lap(st, gl, wl, b, W, H) {
   const who = F.rig(wl, b, {
     view: 'side', facing: -1, pelvis: rP, torso: tA, tilt: 0.78 - 0.55 * lift, face: st.face || 'calm', W,
     hands: [[rNeck[0] + 1.4 + Math.sin((st.t || 0) * 6) * sq * 0.8, floor - 0.2], st.cover ? [rP[0] + 0.6 * R.w, rP[1] - 1.6 * R.w] : [rNeck[0] + 0.4, floor]], handHint: [[1, 0.2], st.cover ? [0, -1] : [1, 0.2]],
-    feet, kneeHint: [[-0.3, 1], [-0.3, 1]], clothes: st.clothes, red: st.red, hairFall: [0.2, 1], braidFront: false, drape: { k: 4.5 },
+    feet, kneeHint: [[-0.3, 1], [-0.3, 1]], clothes: st.clothes, red: st.red, hairFall: [0.2, 1], braidFront: false, drape: { k: 4.5 }, seatK: 1.45,
   });
   who.toe = who.ft.map(f => [f[0] - 1.3 * R.r, f[1] + 0.2]);
   const props = { kind: 'chair', x0: cx - G.sh - 1.2, x1: cx + G.sh + 1.2, seatY, floor, backTop: gP[1] - G.torso * 0.7, front: lapTop };
@@ -66,7 +66,7 @@ function bent(st, gl, wl, b, W, H, kind) {
     hands: table ? [[rNeck[0] + R.upper + R.fore * 0.55, tableY + 0.2], [rNeck[0] + R.upper + R.fore * 0.45, tableY + 0.5]] : [[rNeck[0] + R.upper * 0.55, chairY], [rNeck[0] + R.upper * 0.45, chairY + 0.3]],
     handHint: [[0, 1], [0, 1]],
     feet: [[x0 + 1.0 + shift * 1.2, floor - Math.max(0, shift) * 1.6], [x0 - 0.6 - shift * 1.2, floor + Math.min(0, shift) * 1.6]], kneeHint: [[1, 0], [1, 0]],
-    clothes: st.clothes, red: st.red, hairFall: [0.15, 1], braidFront: false,
+    clothes: st.clothes, red: st.red, hairFall: [0.15, 1], braidFront: false, seatK: 1.4,
   });
   const gx = rP[0] - (G.upper + G.fore) * 0.92 - 2.2 * G.w, gP = [gx, floor - (G.thigh + G.shin) * 0.98];
   const gNeck = [gx, gP[1] - G.torso];
@@ -209,10 +209,13 @@ function scene(kind, o) {
   for (const part of T.parts) { F.layer(B, part.look, part.pose, { s, zb: part.zb, gb, W }); gb += 40; }
   if (o.prop) drawProps(B, T.props, s, o.prop);
   const fig = B.resolve({ rim: s >= 2.5 ? 2 : 1 });
+  // (where the people are, for a camera that frames them)
+  let bx0 = fig.w, by0 = fig.h, bx1 = 0, by1 = 0;
+  for (let y = 0; y < fig.h; y += 2) for (let x = 0; x < fig.w; x += 2) if (fig.alpha(x, y)) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
   let canvas;
   if (o.backdrop) { const p = P.make(fig.w, fig.h); backdrop(p, W, H, s, o.room); p.draw(fig); canvas = p.canvas(); }
   else canvas = fig.canvas();
-  const out = { canvas, W, H, ax: T.ax, ay: T.ay, props: T.props };
+  const out = { canvas, W, H, ax: T.ax, ay: T.ay, props: T.props, bbox: [bx0, by0, bx1 + 2, by1 + 2] };
   if (key) { CACHE.set(key, out); if (CACHE.size > CMAX) CACHE.delete(CACHE.keys().next().value); }
   return out;
 }
@@ -230,48 +233,55 @@ function quant(st) {
 // ── From above: the close view's other camera. They lie across the giver's thighs (or along the table), seen from over the giver's shoulder:
 // the back of their head, their back, their seat, their legs; the giver's crown, shoulders and lap; the hand coming down, its shadow on them ──
 function topScene(kind, st, gl, wl, b, W, H) {
-  const G = F.measures(gl, b), R = F.measures(wl, b), a = clamp(st.arm == null ? 0.3 : st.arm, 0, 1), sq = st.squirm || 0;
-  const cx = W * 0.46, cy = H * 0.52, lapK = kind === 'lap';
-  // them, prone, head to the right
-  const rP = [cx - 1.0 * R.w, cy + (lapK ? 0 : 2)], tA = 0, rNeck = add(rP, dir(tA), R.torso * 0.96);
+  // From just over your shoulders, looking down: you're not in the picture but for your lap (your thighs side by side, running up the
+  // picture to your knees, your shoes beyond) and your arms, coming in from the bottom edge. They lie across your lap, head to the right
+  // (down beside your left knee), legs to the left, their seat over your thighs: your left hand rests on the small of their back; your
+  // right comes up toward you (larger, nearer) and down onto them, its shadow on them.
+  const G = F.measures(gl, b), R = F.measures(wl, b), a = clamp(st.arm == null ? 0.3 : st.arm, 0, 1), sq = st.squirm || 0, lapK = kind === 'lap';
+  const cy = H * 0.5, lapX = W * 0.5;
+  const rP = [lapX - 0.4 * R.w, cy], tA = 0, rNeck = add(rP, dir(tA), R.torso * 0.96);
   const kickL = i => Math.max(0, Math.sin((st.kick || 0) + i * Math.PI)) * sq;
+  const shL = add(rNeck, [-0.6, -R.sh * 1.05]), shR = add(rNeck, [-0.6, R.sh * 1.05]);
   const who = F.rig(wl, b, {
-    view: 'back', pelvis: rP, torso: tA, tilt: 0, W, rot: Math.PI / 2 - (st.lift || 0) * 0.15,
-    hands: [[rNeck[0] + R.upper * 0.35, rNeck[1] - R.sh * 1.25], [rNeck[0] + R.upper * 0.35, rNeck[1] + R.sh * 1.25]], handHint: [[-1, -1], [-1, 1]],
-    feet: [0, 1].map(i => [rP[0] - (R.thigh + R.shin) * (0.95 - 0.35 * kickL(i)), rP[1] + (i ? 1 : -1) * R.hip * 1.4]), kneeHint: [[0, -1], [0, 1]],
-    clothes: st.clothes, red: st.red, hairFall: [1, 0], headZ: 10,
+    view: 'back', pelvis: rP, torso: tA, tilt: 0, W, rot: Math.PI / 2 - (st.lift || 0) * 0.12,
+    // (their arms hang down to the floor either side of your knee: from up here, short, beside their head)
+    elbows: [add(shL, [R.upper * 0.35, -0.5]), add(shR, [R.upper * 0.35, 0.5])], hands: [add(shL, [R.upper * 0.75, -0.9]), add(shR, [R.upper * 0.75, 0.9])],
+    // (a kick, from up here, is the lower leg rising toward us: shorter, the knee where it was)
+    knees: [0, 1].map(i => [rP[0] - R.thigh * 0.98, rP[1] + (i ? 1 : -1) * R.hip * 0.95]), feet: [0, 1].map(i => [rP[0] - R.thigh * 0.98 - R.shin * (1 - 0.7 * kickL(i)), rP[1] + (i ? 1 : -1) * R.hip * 0.95]),
+    clothes: st.clothes, red: st.red, hairFall: [1, 0], headZ: 10, seatK: 1.3,
   });
-  // the giver, from above: crown, shoulders, lap
-  const gP = [cx + G.hip * 0.4, cy - 1.6 * G.w], parts = [];
-  if (lapK) {
-    const gNeck = [gP[0], gP[1] - G.torso * 0.42], gl2 = Object.assign({}, gl);
-    const imp = held_(st), shL = [gNeck[0] - G.sh, gNeck[1] + 1], shR = [gNeck[0] + G.sh, gNeck[1] + 1];
-    // (the spanking hand comes toward us as it rises: up the picture, its shadow left on their seat)
-    const seat = [rP[0] - 0.5 * R.w, rP[1]], up = [seat[0] - 3 * G.r, seat[1] - 12 * G.r - G.fore * 0.6];
-    const giver = {
-      view: 'back', W, head: [gNeck[0], gNeck[1] - G.headOff * 0.55], rot: 0, neck: gNeck, pelvis: gP,
-      sh: [shL, shR], el: [L2([seat[0] - 4 * G.r, gNeck[1] + G.upper * 0.7], [up[0] - 2 * G.r, gNeck[1] + G.upper * 0.2], a), [shR[0] + 1.5 * G.r, gNeck[1] + G.upper * 0.8]],
-      ha: [L2(seat, up, a), [rP[0] + R.torso * 0.45, rP[1] - 0.3]],
-      hip: [[gP[0] - G.hip, gP[1]], [gP[0] + G.hip, gP[1]]], kn: [[gP[0] - G.hip * 1.2, gP[1] + G.thigh], [gP[0] + G.hip * 1.2, gP[1] + G.thigh]], ft: [[gP[0] - G.hip * 1.25, gP[1] + G.thigh + 2], [gP[0] + G.hip * 1.25, gP[1] + G.thigh + 2]],
-      hs: G.hs, w: G.w, r: G.r, hairK: G.hairK, ik: G.r * (1 + 0.35 * a), armZ: [40, 40], hold: [imp, null], holdAng: [lerp(-0.3, -1.9, a), 0],
-    };
-    void gl2;
-    parts.push({ look: gl, pose: giver, zb: 0 }, { look: wl, pose: who, zb: 20 });
-    return { ax: cx, ay: H - 2, parts, shadow: { at: seat, r: (2.2 + 4.5 * a) * G.r, k: 1 - a * 0.6 } };
-  }
-  // standing beside them (over the table, a chair, or hands on head): the giver's crown and shoulders to the left, the arm across
-  const gx = rP[0] - (G.upper + G.fore) * 0.8, gN = [gx, rP[1] + 2.5 * G.w];
-  const seat = [rP[0] - 0.8 * R.w, rP[1]], up = [seat[0] - 2 * G.r, seat[1] - 12 * G.r];
-  const giver = {
-    view: 'back', W, head: [gN[0], gN[1]], rot: Math.PI / 2, neck: [gN[0] + 0.5, gN[1]], pelvis: [gN[0] - 2, gN[1]],
-    sh: [[gN[0], gN[1] - G.sh], [gN[0], gN[1] + G.sh]], el: [[gN[0] + G.upper * 0.8, gN[1] - G.sh * 1.3], L2([gN[0] + G.upper * 0.7, gN[1] + G.sh * 0.6], [gN[0] + G.upper * 0.4, gN[1] - G.sh * 0.6], a)],
-    ha: [[rP[0] + R.torso * 0.35, rP[1] - 0.5], L2(seat, up, a)],
-    hip: [[gN[0] - 2, gN[1] - G.hip], [gN[0] - 2, gN[1] + G.hip]], kn: [[gN[0] - 2.5, gN[1] - G.hip], [gN[0] - 2.5, gN[1] + G.hip]], ft: [[gN[0] - 3, gN[1] - G.hip], [gN[0] - 3, gN[1] + G.hip]],
-    hs: G.hs, w: G.w, r: G.r, hairK: 0.3, ik: G.r * (1 + 0.35 * a), armZ: [40, 40], hold: [null, held_(st)], holdAng: [0, lerp(-0.4, -1.8, a)], hairFall: [-1, 0],
+  const seat = [rP[0] - 0.3 * R.w, rP[1]], up = [seat[0] - 2.5 * G.r, H + 2];
+  const hz = [L2(seat, [seat[0] - 1, seat[1] + 6], a), a];
+  return { ax: lapX, ay: H - 2, parts: [{ look: wl, pose: who, zb: 20 }], shadow: { at: seat, r: (2.0 + 4 * a) * G.r, k: 1 - a * 0.6 },
+    you: (B, s) => F.parts(B, gl, (C, X) => {
+      const K = G.r, kind_ = gl.kind || (gl.sex === 'm' ? 'trousers' : 'dress'), mat = kind_ === 'trousers' ? 'bottom' : 'skirt';
+      if (lapK) {
+        // your thighs, side by side under them, from the bottom edge up to your knees; your shins dropping away beyond, your shoes
+        for (const dx of [-1, 1]) {
+          const x = lapX + dx * G.w * 3.3, knee = [x, cy - G.thigh * 0.62];
+          C.limb([x, H + 4], knee, t => G.w * (3.5 - 0.7 * t), G.w * 3.6, mat, 1, 2 + (dx > 0 ? 1 : 0), (fx, fy, t, ex, ey, tone) => (Math.abs(Math.sin(ex * 2.2 + t * 3)) < 0.12 && C.fine ? 1 : tone));
+          C.limb(knee, [x, knee[1] - G.shin * 0.3], G.w * 1.95, G.w * 1.5, kind_ === 'trousers' ? 'bottom' : 'stocking', 0.9, 4 + (dx > 0 ? 1 : 0));
+          C.blob([x, knee[1] - G.shin * 0.38], G.w * 1.4, G.w * 1.7, 'shoes', 0.8, 6 + (dx > 0 ? 1 : 0));
+        }
+      } else {
+        // standing beside them: the edge of the table under them, and you at the bottom of the picture
+        C.poly([[rP[0] + 2 * R.w, 2], [W - 1, 2], [W - 1, H - 2], [rP[0] + 2 * R.w, H - 2]], 'wood', 0.5, 9, (fx, fy) => (Math.round(fy * 1.4) % 5 === 0 ? 1 : 2));
+      }
+      // your left arm in from the bottom, the hand on the small of their back
+      const restH = [rP[0] + R.torso * 0.42, rP[1] + 1.2], restE = [restH[0] + 3 * K, H - H * 0.18];
+      C.limb([restE[0] + 3 * K, H + 6], restE, t => K * (2.5 - 0.4 * t), K * 2.5, 'top', 30, 12);
+      C.limb(restE, restH, t => K * (1.95 - 0.5 * t), K * 2, 'skin', 30, 12);
+      X.hand({ hold: [] }, 1, restE, restH, K * 1.6, 30.2, 12);
+      // your right: up toward you and down onto them; nearer is bigger
+      const big = 1 + a * 0.45, imp = held_(st), handAt = L2(imp ? add(seat, [0, 3.5 * K]) : seat, [seat[0] - 2 * K, H - 6 * K], a);
+      const elb = [handAt[0] - 4 * K, Math.max(handAt[1] + 6 * K, H - H * 0.12)];
+      C.limb([elb[0] - 3 * K, H + 8], elb, t => K * (2.6 - 0.4 * t) * big, K * 2.6 * big, 'top', 40, 14);
+      C.limb(elb, handAt, t => K * (2.0 - 0.55 * t) * big, K * 2.1 * big, 'skin', 40, 14);
+      X.hand({ hold: [imp] }, 0, elb, handAt, K * 1.55 * big, 40.2, 14);
+      if (imp) X.implement(imp, handAt, -Math.PI / 2 + 0.25 - a * 0.3, 40.4, 15, K * big);
+      void up; void hz;
+    }, { s, W }),
   };
-  parts.push({ look: gl, pose: giver, zb: 0 }, { look: wl, pose: who, zb: 20 });
-  const props = kind === 'case' ? { kind: 'tabletop', x0: rP[0] + 1.5 * R.w, x1: W - 2, y0: rP[1] - 4.2 * R.w, y1: rP[1] + 4.2 * R.w } : null;
-  return { ax: cx, ay: H - 2, parts, shadow: { at: seat, r: (2.2 + 4.5 * a) * G.r, k: 1 - a * 0.6 }, props };
 }
 function top(kind, o) {
   const s = o.s || 1, b = o.build || 'close', st = quant(o.st || {});
@@ -282,6 +292,7 @@ function top(kind, o) {
   const B = F.buffer(Math.ceil(W * s), Math.ceil(H * s));
   let gb = 0;
   for (const part of T.parts) { F.layer(B, part.look, part.pose, { s, zb: part.zb, gb, W }); gb += 40; }
+  if (T.you) T.you(B, s);
   const fig = B.resolve({ rim: s >= 2.5 ? 2 : 1 });
   const p = P.make(fig.w, fig.h);
   // the floor from above: boards (or grass outside), a rug's edge under the chair
@@ -294,7 +305,9 @@ function top(kind, o) {
   // the hand's shadow, on them
   p.draw(fig);
   if (T.shadow) { const [sx, sy] = T.shadow.at; const r = T.shadow.r * s; for (let y = -r; y <= r; y++) for (let x = -r * 1.3; x <= r * 1.3; x++) if ((x / 1.3) ** 2 + y * y <= r * r) { const X = Math.round(sx * s + x), Y = Math.round(sy * s + y); if (p.alpha(X, Y)) p.blend(X, Y, [20, 10, 30, Math.round(70 * T.shadow.k)]); } }
-  const out = { canvas: p.canvas(), W, H, ax: T.ax, ay: T.ay };
+  let bx0 = fig.w, by0 = fig.h, bx1 = 0, by1 = 0;
+  for (let y = 0; y < fig.h; y += 2) for (let x = 0; x < fig.w; x += 2) if (fig.alpha(x, y)) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+  const out = { canvas: p.canvas(), W, H, ax: T.ax, ay: T.ay, bbox: [bx0, by0, bx1 + 2, by1 + 2] };
   if (key) { CACHE.set(key, out); if (CACHE.size > CMAX) CACHE.delete(CACHE.keys().next().value); }
   return out;
 }

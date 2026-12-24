@@ -28,14 +28,18 @@ The clock runs at two game minutes a second while you walk, and stops while you 
 
 Everything happens where you are, in the village's own pixels. Once you decide on a spanking, the two of you walk to the nearest place it can happen. That's a chair, stool, settle or bench for across your lap, a table or bench to bend over, or a chair to put their hands on. If none is near, it's hands on head where you stand. There it plays out as an animation, and anyone else in the room turns to watch.
 
-When it's yours, a close view opens: side-on by default, from above if you press C or the Camera button. From there you control everything:
+When it's yours, a close view opens: side-on by default, from above if you press C or the Camera button. It has all of Subbi's controls, on a panel beside the picture:
 
-- one smack (Space) or a steady run (R)
-- softer or harder (↑ ↓), slower or faster (← →)
-- what you use: an implement unlocks once they're warm enough for it
-- what's lowered
-- what to do when their hand comes back to cover
-- "That's enough" (Esc)
+- **Your hand**: Spank, a steady run that becomes Pause while it's going (Space); One, a single smack (Enter); Soothe (S); Cream, if their charter allows bare
+- **Pace** and **How hard**, a step at a time (← → and ↓ ↑)
+- **Where**: cheeks, sit spots or thighs (1–3), on both sides or just the left or right (Q, E)
+- **With**: your hand, or any implement in their charter that's to hand (Tab). Each unlocks once they're warm enough for it.
+- **Placed**: across your lap, over the table, over the chair, or hands on head. Only places near enough are offered, and moving them walks them there.
+- **Clothes**: the skirt or trousers, then what's underneath (bare only if their charter allows it)
+- **A count**: as many strokes as you choose, one per press, and they count each one. A count they miss or skip can be called out, which adds one more.
+- **That's enough** (Esc)
+
+When their hand comes back to cover, the panel asks what you'll do: tell them to move it, or hold their wrist.
 
 The meter shows how much they're feeling it, the band this breach needs, and the line where it becomes too much. They can always say their word.
 

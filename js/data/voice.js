@@ -22,6 +22,22 @@ const THEIRS = {
   hairbrush: ['Not the hairbrush—', 'Oh, not that.'], spoon: ['Not the spoon!', 'That’s from the kitchen…'], paddle: ['The paddle? Please—'], belt: ['Not the belt…'],
   moved_otk: ['…'], cover: ['Wait—', 'Just a second—'],
 };
+// A count, a stroke at a time ({num}: this one; {missed}: the one that went by without a count)
+const COUNT = {
+  count: ['{Num}.', '{Num}, thank you.', '{Num}… *a sharp breath*', 'Ow— {num}.', '{Num}.'],
+  last: ['{Num}. That’s all of them.', '{Num}… *a shaky breath*', '{Num}. Thank you.'],
+  late: ['…{Missed}. {Num}.', '{Missed}— {num}. Sorry.', 'Sorry— {missed}. {Num}.'],
+  self: ['…{Num}. Sorry.', '{Num}. Sorry, I’m counting.', 'Sorry— {num}.'],
+  lost: ['Ow— *a gasp*', '*a sob*', 'Ah— ow…', '*a sharp cry*'],
+  reminded: ['Sorry! Sorry. I lost count.', 'I— sorry. I’ll count.', 'Sorry. I’ll count them.'],
+  sour: ['{Num}. Happy now?', '{Num}. Whatever.', '{Num}. Get on with it.', '…{Num}.'],
+  skip: ['Tch.', 'I’m not counting.', 'Whatever.', '*a sullen silence*'],
+  remindedSour: ['Fine.', 'Yes. Sorry.', '…Fine. Counting.'],
+  remind: ['I didn’t hear a count. That one doesn’t count.', 'Count them. That one’s again.', 'No count, and it doesn’t count.'],
+  start: ['You’ll count them. Out loud.', 'Count every one.', 'And you’ll count.'],
+};
+const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const num = n => NUM[n] || String(n);
 const DEFY = {
   argues: ['This is ridiculous!', 'It wasn’t even that bad!', 'You’re not being fair!', 'I don’t see why—'],
   drifts: ['Ow— can we stop now?', 'I said I was sorry!', 'Is that enough?'],
@@ -47,7 +63,12 @@ function make(id, c, charter, o) {
       return fill(pick(key, THEIRS[key]));
     },
     you(key) { return fill(pick(key, YOURS[key])); },
+    count(key, n, missed) {
+      const t = pick('count_' + key, COUNT[key]); if (!t) return null;
+      const cap = w => w[0].toUpperCase() + w.slice(1);
+      return t.replace('{Num}', cap(num(n))).replace('{num}', num(n)).replace('{Missed}', cap(num(missed || 0))).replace('{missed}', num(missed || 0));
+    },
   };
 }
-root.HeedVoice = { make, THEIRS, YOURS, DEFY };
+root.HeedVoice = { make, THEIRS, YOURS, DEFY, COUNT };
 })(typeof window !== 'undefined' ? window : globalThis);

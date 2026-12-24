@@ -55,3 +55,10 @@ test('every figure in the cast paints a walking sheet, and every tableau paints'
   for (const k of Object.keys(Poses.KINDS)) { const r = Poses.scene(k, { giver: g, who: w, st: { arm: 0.5, face: 'wince' }, s: 1, build: 'scene' }); assert.ok(r.W > 0 && r.H > 0, k); }
   for (const k of ['lap', 'case']) assert.ok(Poses.top(k, { giver: g, who: w, st: { arm: 0.5 }, s: 2 }).W > 0);
 });
+
+test('they count a stroke at a time, in words', () => {
+  const S = game(), id = Object.keys(S.residents)[0], v = HeedVoice.make(id, C[id], S.residents[id].charter, {});
+  assert.match(v.count('count', 3), /three/i);
+  assert.match(v.count('late', 5, 4), /four/i);
+  assert.ok(v.count('remind'));
+});
